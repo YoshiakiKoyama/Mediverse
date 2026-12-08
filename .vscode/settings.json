@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "MediverseProject.slnx",
+    "dotnet.defaultSolution": "Mediverse.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
