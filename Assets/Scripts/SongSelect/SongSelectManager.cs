@@ -31,8 +31,9 @@ public class SongSelectManager : MonoBehaviour
         {
             Button button = Instantiate(songButtonPrefab, songListContent);
 
-            string songName = Path.GetFileNameWithoutExtension(midiFile)
-            .Replace(".mid.bytes", "");
+            // Remove ".mid.bytes" from the displayed song name.
+            string songName = Path.GetFileName(midiFile)
+                .Replace(".mid.bytes", "");
 
             TMP_Text buttonText = button.GetComponentInChildren<TMP_Text>();
 

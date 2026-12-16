@@ -14,7 +14,7 @@ public class MidiSongReader : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool printNotes = true;
 
-    // Stores all the notes from the MIDI song.
+    // Stores all notes from the MIDI song.
     public List<MidiNoteData> Notes { get; private set; }
         = new List<MidiNoteData>();
 
@@ -35,18 +35,43 @@ public class MidiSongReader : MonoBehaviour
 
     public void LoadMidi()
     {
-        if (midiFile == null)
-        {
-            Debug.LogError("Please assign a MIDI file!");
-            return;
-        }
-
         Notes.Clear();
 
-        // Read MIDI file.
-        using (MemoryStream stream = new MemoryStream(midiFile.bytes))
+        MidiFile midi;
+
+        try
         {
-            MidiFile midi = MidiFile.Read(stream);
+            // Load the song selected in SongSelectionScene.
+            if (!string.IsNullOrEmpty(SongSelection.SelectedMidiPath))
+            {
+                string path = SongSelection.SelectedMidiPath;
+
+                if (!File.Exists(path))
+                {
+                    Debug.LogError("Selected MIDI file not found: " + path);
+                    return;
+                }
+
+                midi = MidiFile.Read(path);
+
+                Debug.Log("Loading selected song: " + path);
+            }
+            else
+            {
+                // Use Inspector MIDI file when testing GameplayScene directly.
+                if (midiFile == null)
+                {
+                    Debug.LogError("Please select a song or assign a MIDI file!");
+                    return;
+                }
+
+                using (MemoryStream stream = new MemoryStream(midiFile.bytes))
+                {
+                    midi = MidiFile.Read(stream);
+                }
+
+                Debug.Log("Loading Inspector MIDI file: " + midiFile.name);
+            }
 
             // Get tempo information.
             TempoMap tempoMap = midi.GetTempoMap();
@@ -87,26 +112,31 @@ public class MidiSongReader : MonoBehaviour
 
                 Notes.Add(data);
             }
-        }
 
-        // Sort notes by start time.
-        Notes.Sort((a, b) =>
-            a.startTime.CompareTo(b.startTime));
+            // Sort notes by start time.
+            Notes.Sort((a, b) =>
+                a.startTime.CompareTo(b.startTime));
 
-        Debug.Log("MIDI loaded! Total notes: " + Notes.Count);
+            Debug.Log("MIDI loaded! Total notes: " + Notes.Count);
 
-        if (printNotes)
-        {
-            foreach (MidiNoteData note in Notes)
+            if (printNotes)
             {
-                Debug.Log(
-                    $"Note: {note.noteNumber} | " +
-                    $"Start: {note.startTime:F2}s | " +
-                    $"Duration: {note.duration:F2}s | " +
-                    $"End: {note.endTime:F2}s | " +
-                    $"Velocity: {note.velocity}"
-                );
+                foreach (MidiNoteData note in Notes)
+                {
+                    Debug.Log(
+                        $"Note: {note.noteNumber} | " +
+                        $"Start: {note.startTime:F2}s | " +
+                        $"Duration: {note.duration:F2}s | " +
+                        $"End: {note.endTime:F2}s | " +
+                        $"Velocity: {note.velocity}"
+                    );
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            Notes.Clear();
+            Debug.LogError("Failed to load MIDI: " + ex.Message);
         }
     }
 }
