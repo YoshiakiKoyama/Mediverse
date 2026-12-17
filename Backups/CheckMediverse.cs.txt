@@ -1,0 +1,72 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Just5Store.Modules.PianoGame;
+using System.Reflection;
+
+public static class CheckMediverse
+{
+    static void Check(bool ok, string what) { if (!ok) throw new System.Exception(what); }
+    static void Invoke(object target,string method) => target.GetType().GetMethod(method, BindingFlags.NonPublic|BindingFlags.Instance).Invoke(target,null);
+    public static void Run()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/GameplayScene.unity");
+        var piano = Object.FindAnyObjectByType<Piano>();
+        Invoke(piano,"Awake");
+        var reader = Object.FindAnyObjectByType<MidiSongReader>();
+        Invoke(reader,"Awake");
+        Check(reader.Notes.Count>0,"MIDI");
+        var clock = Object.FindAnyObjectByType<SongClock>();
+        Invoke(clock,"Start");
+        Invoke(Object.FindAnyObjectByType<MidiAutoPlayer>(),"Start");
+        Invoke(Object.FindAnyObjectByType<MidiNoteSpawner>(),"Start");
+        int white=0,black=0;
+        float last=-27;
+        for(int n=21;n<=108;n++){
+            var key=piano.GetKeyByMidi(n);
+            var r=key.GetComponent<SpriteRenderer>();
+            var clip=new SerializedObject(key).FindProperty("pianoSound").objectReferenceValue;
+            Check(AssetDatabase.GetAssetPath(clip)==$"Assets/Audio/PianoSounds/{n:000}.mp3","clip "+n);
+            Check(r.sprite && r.sharedMaterial && Mathf.Abs(r.bounds.max.y)<0.001f && r.bounds.center.x>last,"key "+n+" "+r.bounds);
+            last=r.bounds.center.x;
+            if(r.sortingOrder==1)white++;else black++;
+        }
+        Check(white==52 && black==36,"counts");
+        var notes=Object.FindObjectsByType<FallingNote>();
+        Check(notes.Length>0,"notes");
+        foreach(var note in notes){
+            Invoke(note,"Update");
+            var r=note.GetComponent<SpriteRenderer>();
+            Check(r.sprite && r.sharedMaterial && r.bounds.min.y>=-0.001f,"note");
+            bool aligned=false;
+            for(int n=21;n<=108;n++) if(piano.GetKeyByMidi(n).transform.position.x==note.transform.position.x)aligned=true;
+            Check(aligned,"alignment");
+        }
+        var camera=Camera.main;
+        foreach(float aspect in new[]{16f/9,4f/3,21f/9}){
+            camera.aspect=aspect;
+            Invoke(piano.GetComponent<Piano2D>(),"LateUpdate");
+            Check(Mathf.Abs(camera.WorldToViewportPoint(new Vector3(-26,-5,0)).x)<0.0001f && Mathf.Abs(camera.WorldToViewportPoint(new Vector3(26,-5,0)).y)<0.0001f,"camera");
+        }
+        var key60=piano.GetKeyByMidi(60);
+        var sr=key60.GetComponent<SpriteRenderer>();
+        var original=sr.color;
+        key60.PressedColor=Color.red;
+        piano.Press(60);
+        Check(sr.color==Color.red,"press");
+        piano.Release(60);
+        Check(sr.color==original,"release");
+        var end=new SerializedObject(Object.FindAnyObjectByType<SongEndManager>());
+        Check(end.FindProperty("midiReader").objectReferenceValue==reader && end.FindProperty("songClock").objectReferenceValue==clock,"end");
+        var expected=new System.Collections.Generic.List<MidiSongReader.MidiNoteData>(reader.Notes);
+        foreach(var note in notes){
+            var bounds=note.GetComponent<SpriteRenderer>().bounds;
+            int index=expected.FindIndex(e=>Mathf.Abs(e.duration*3-bounds.size.y)<0.001f && Mathf.Abs((e.startTime-(float)clock.SongTime)*3-bounds.min.y)<0.001f && piano.GetKeyByMidi(e.noteNumber).transform.position.x==bounds.center.x);
+            Check(index>=0,"event "+bounds);
+            expected.RemoveAt(index);
+        }
+        Check(expected.Count==0,"missing events");
+        Debug.Log("MEDIVERSE PASS "+notes.Length);
+    }
+}
+

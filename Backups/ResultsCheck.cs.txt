@@ -1,0 +1,176 @@
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using TMPro;
+using System.Linq;
+using Just5Store.Modules.PianoGame;
+using Object=UnityEngine.Object;
+
+public static class ResultsCheck
+{
+    static T Get<T>() where T:Component => Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);
+    static GameObject Find(string name)=>Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include).Single(r=>r.name==name).gameObject;
+    static Color white=new Color32(244,248,255,255), muted=new Color32(184,201,218,255),
+        cyan=new Color32(101,219,237,255),dark=new Color32(12,21,33,255),line=new Color32(58,76,95,255);
+    static void Set(Object o,string field,Object value){
+        var so=new SerializedObject(o);
+        so.FindProperty(field).objectReferenceValue=value;so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    static RectTransform Place(GameObject go,Transform parent,float x,float y,float w,float h){
+        var r=(RectTransform)go.transform;
+        r.SetParent(parent,false);go.SetActive(true);
+        r.localScale=Vector3.one;r.localRotation=Quaternion.identity;
+        r.anchorMin=r.anchorMax=r.pivot=new Vector2(.5f,.5f);
+        r.sizeDelta=new Vector2(w,h);r.anchoredPosition3D=new Vector3(x,y,0);
+        return r;
+    }
+    static GameObject New(string n)=>new GameObject(n,typeof(RectTransform));
+    static TMP_Text Text(GameObject go,Transform parent,string content,float x,float y,float w,float h,float size,Color color,TextAlignmentOptions align=TextAlignmentOptions.Center,bool bold=false){
+        Place(go,parent,x,y,w,h);
+        var t=go.GetComponent<TMP_Text>();
+        if(!t)t=go.AddComponent<TextMeshProUGUI>();
+        t.enabled=true;t.text=content;t.fontStyle=bold?FontStyles.Bold:FontStyles.Normal;
+        t.margin=Vector4.zero;t.color=color;t.enableVertexGradient=false;t.richText=false;
+        t.enableAutoSizing=true;t.fontSizeMin=18;t.fontSizeMax=size;t.fontSize=size;
+        t.textWrappingMode=TextWrappingModes.NoWrap;t.overflowMode=TextOverflowModes.Ellipsis;
+        t.alignment=align;t.raycastTarget=false;t.characterSpacing=0;
+        return t;
+    }
+    static void Divider(Transform parent,float y){
+        var r=Place(New("Divider"),parent,0,y,650,2);
+        var img=r.gameObject.AddComponent<Image>();img.color=line;img.raycastTarget=false;
+    }
+    static void Action(Transform parent,string id,string text,float x,UnityEngine.Events.UnityAction action,bool primary){
+        var go=Find(id);
+        Place(go,parent,x,-390,303,78);
+        var button=go.GetComponent<Button>();button.enabled=true;button.interactable=true;
+        var img=go.GetComponent<Image>();img.enabled=true;img.sprite=null;img.type=Image.Type.Simple;img.raycastTarget=true;
+        img.color=primary?cyan:new Color32(41,57,76,255);
+        button.targetGraphic=img;button.transition=Selectable.Transition.ColorTint;button.colors=ColorBlock.defaultColorBlock;
+        button.onClick=new Button.ButtonClickedEvent();UnityEventTools.AddPersistentListener(button.onClick,action);
+        Text(go.GetComponentInChildren<TMP_Text>(true).gameObject,go.transform,text,0,0,280,64,28,primary?dark:white,TextAlignmentOptions.Center,true);
+    }
+    public static void Run(){
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/GameplayScene.unity");
+        if(!Get<ResultsUI>()){
+            var canvas=Find("Canvas");var scale=canvas.GetComponent<CanvasScaler>();
+            scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scale.referenceResolution=new Vector2(1920,1080);
+            scale.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
+            canvas.GetComponent<GraphicRaycaster>().enabled=true;
+            Get<EventSystem>().enabled=true;Get<BaseInputModule>().enabled=true;
+            var manager=Get<GameplayManager>();var judge=Get<RhythmJudge>();judge.enabled=true;
+            Set(judge,"midiReader",Get<MidiSongReader>());Set(judge,"songClock",Get<SongClock>());
+            Set(judge,"demoInput",Get<PianoDemoInput>());Set(judge,"midiInput",Get<MidiKeyboardInput>());
+            Set(Get<MidiKeyboardInput>(),"rhythmJudge",judge);Set(Get<PianoDemoInput>(),"rhythmJudge",judge);
+            var title=Text(Find("Text_Title"),Find("TitlePanel").transform,"Song Title",0,0,1370,80,35,white);
+            var panel=Find("ResultPanel");var ui=panel.AddComponent<ResultsUI>();
+            var overlay=Place(panel,canvas.transform,0,0,0,0);
+            overlay.anchorMin=Vector2.zero;overlay.anchorMax=Vector2.one;overlay.SetAsLastSibling();
+            var image=panel.GetComponent<Image>();image.enabled=true;image.sprite=null;image.type=Image.Type.Simple;
+            image.color=new Color32(10,17,28,222);image.raycastTarget=true;
+            var root=Place(New("Results Layout"),overlay,0,0,1360,920);
+            Text(Find("Results"),root,"RESULTS",0,403,700,82,60,white,TextAlignmentOptions.Center,true);
+            var song=Find("SontTitle");song.name="Song Title";
+            Set(ui,"songTitle",Text(song,root,"Song Title",0,331,1320,60,34,muted));
+            Divider(root,278);
+            Text(New("Score Label"),root,"SCORE",-155,227,320,44,25,muted);
+            Text(New("Rank Label"),root,"RANK",177,227,210,44,25,muted);
+            Set(ui,"score",Text(Find("Score"),root,"0",-155,157,370,98,76,white,TextAlignmentOptions.Center,true));
+            Set(ui,"rank",Text(Find("Rank"),root,"D",177,157,210,98,82,cyan,TextAlignmentOptions.Center,true));
+            Divider(root,91);
+            string[] ids={"Accuracy","MaxCombo","Perfect","Great","Good","Miss"};
+            string[] fields={"accuracy","maxCombo","perfect","great","good","miss"};
+            int[] ys={44,-14,-106,-163,-220,-277};
+            for(int i=0;i<ids.Length;i++){
+                var label=i==1?"Max Combo":ids[i];
+                Text(New(label+" Label"),root,label,-134,ys[i],288,54,31,muted,TextAlignmentOptions.MidlineLeft);
+                Set(ui,fields[i],Text(Find(ids[i]),root,i==0?"0.00%":"0",160,ys[i],236,54,33,i==0?cyan:white,TextAlignmentOptions.MidlineRight,true));
+            }
+            Divider(root,-60);
+            Action(root,"RetryButton","RETRY",-168,manager.Retry,true);
+            Action(root,"BackButton","BACK",168,manager.BackToSongSelect,false);
+            Set(manager,"songTitleText",title);Set(manager,"results",ui);Set(manager,"judge",judge);
+            Set(manager,"midiReader",Get<MidiSongReader>());Set(manager,"songClock",Get<SongClock>());
+            EditorSceneManager.MarkSceneDirty(scene);
+            if(!EditorSceneManager.SaveScene(scene))throw new System.Exception("save");
+        }
+        EditorSceneManager.OpenScene("Assets/Scenes/SongSelectScene.unity");
+        SessionState.SetBool("resultsTest",true);EditorApplication.EnterPlaymode();
+    }
+    static double started;
+    static int step,instance;
+    static float delay;
+    static int pressed;
+    [InitializeOnLoadMethod] static void Init(){
+        if(!SessionState.GetBool("resultsTest",false))return;
+        started=EditorApplication.timeSinceStartup;EditorApplication.update+=Tick;
+    }
+    static void Require(bool valid,string reason){if(!valid)throw new System.Exception(reason);}
+    static void Tick(){
+        try{Test();}catch(System.Exception ex){Debug.LogException(ex);Finish(1);}
+    }
+    static void Test(){
+        Require(EditorApplication.timeSinceStartup-started<65,"timeout "+step);
+        if(!EditorApplication.isPlaying||Time.frameCount<4)return;
+        var scene=SceneManager.GetActiveScene().name;
+        if(step==0 && scene=="SongSelectScene"){
+            var button=Object.FindObjectsByType<Button>().FirstOrDefault(b=>b.transform.Find("Text (TMP)")?.GetComponent<TMP_Text>().text=="testc4");
+            if(!button)return;
+            step=1;button.onClick.Invoke();return;
+        }
+        if(step==5 && scene=="SongSelectScene" && Get<SongSelectManager>()?.didStart==true){
+            Require(!SongSelection.SelectedSong,"stale selection");Debug.Log("PASS Back");Finish(0);return;
+        }
+        if(scene!="GameplayScene" || step==5)return;
+        var manager=Get<GameplayManager>();if(!manager||!manager.didStart)return;
+        var reader=Get<MidiSongReader>();var clock=Get<SongClock>();var judge=Get<RhythmJudge>();
+        var panel=Get<ResultsUI>();var time=clock.SongTime;
+        if(step==3 && instance==manager.GetInstanceID())return;
+        if(step==1||step==3){
+            Require(!panel.gameObject.activeSelf&&panel.IsConfigured,"gameplay panel");
+            Require(judge.Total>0 && judge.Perfect+judge.Great+judge.Good+judge.Miss+judge.MaxCombo==0 && time<0,"reset");
+            Require(reader.LoadedSong.name=="testc4.mid"&&Find("Text_Title").GetComponent<TMP_Text>().text=="testc4","title");
+            delay=new SerializedObject(manager).FindProperty("resultsDelay").floatValue;
+            instance=manager.GetInstanceID();Debug.Log("PASS started step="+step+" notes="+judge.Total+" delay="+delay);step++;
+        }
+        if(step==2 && pressed<3){
+            var note=reader.Notes.Where(n=>n.noteNumber==60).ElementAt(pressed);
+            double delta=new[]{0d,.06,.11}[pressed];
+            if(time>=note.startTime+delta){judge.JudgeNote(60);judge.JudgeNote(60);pressed++;}
+        }
+        if(!panel.gameObject.activeSelf)return;
+        Require(time>=reader.SongDuration+delay,"early");
+        Require(judge.Perfect+judge.Great+judge.Good+judge.Miss==judge.Total,"counts");
+        if(step==2)Require(judge.Perfect+judge.Great+judge.Good==3&&judge.MaxCombo==3,"hit combo");
+        if(step==4)Require(judge.Miss==judge.Total&&judge.Score==0,"retry misses");
+        int previous=judge.Score;judge.JudgeNote(60);Require(previous==judge.Score,"late");
+        Canvas.ForceUpdateCanvases();
+        var texts=panel.GetComponentsInChildren<TMP_Text>();
+        foreach(var text in texts){
+            text.ForceMeshUpdate();
+            Require(!text.isTextOverflowing&&!text.isTextTruncated&&text.color.a>.99f,"text "+text.name);
+        }
+        var expected=new System.Collections.Generic.Dictionary<string,string>{
+            {"Song Title","testc4"},{"Score",judge.Score.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)},
+            {"Rank",judge.Rank},{"Accuracy",judge.Accuracy.ToString("F2",System.Globalization.CultureInfo.InvariantCulture)+"%"},
+            {"MaxCombo",judge.MaxCombo.ToString()},{"Perfect",judge.Perfect.ToString()},{"Great",judge.Great.ToString()},
+            {"Good",judge.Good.ToString()},{"Miss",judge.Miss.ToString()}};
+        foreach(var pair in expected)Require(Find(pair.Key).GetComponent<TMP_Text>().text==pair.Value,pair.Key);
+        Debug.Log("PASS results "+string.Join(" ",expected.Values));
+        var btn=Find(step==2?"RetryButton":"BackButton").GetComponent<Button>();
+        Require(btn.interactable&&btn.onClick.GetPersistentEventCount()==1,"button");
+        var evt=new PointerEventData(EventSystem.current){position=RectTransformUtility.WorldToScreenPoint(null,btn.transform.position)};
+        var hits=new System.Collections.Generic.List<RaycastResult>();EventSystem.current.RaycastAll(evt,hits);
+        Require(hits.Count>0&&hits[0].gameObject==btn.gameObject,"blocked "+btn.name);
+        step++;ExecuteEvents.Execute(btn.gameObject,evt,ExecuteEvents.pointerClickHandler);
+        btn.onClick.Invoke();
+    }
+    static void Finish(int code){
+        Debug.Log("RESULT CHECK "+code+" step="+step);
+        SessionState.EraseBool("resultsTest");EditorApplication.Exit(code);
+    }
+}

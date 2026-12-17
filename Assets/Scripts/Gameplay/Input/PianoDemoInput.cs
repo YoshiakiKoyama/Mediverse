@@ -13,7 +13,7 @@ namespace Just5Store.Modules.PianoGame
 
         private void Update()
         {
-            if (Keyboard.current == null)
+            if (SongSelection.IsWatching || Keyboard.current == null)
                 return;
 
             // When Spacebar is pressed

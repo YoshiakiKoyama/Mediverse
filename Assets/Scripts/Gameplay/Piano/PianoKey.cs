@@ -19,6 +19,15 @@ namespace Just5Store.Modules.PianoGame
         [SerializeField] private AudioClip pianoSound;
 
         private AudioSource audioSource;
+        private Color idleColor;
+        public Color PressedColor { get; set; }
+
+        public void SetupSprite(AudioClip clip, Color color)
+        {
+            pianoSound = clip;
+            PressedColor = color;
+            pressDepth = 0;
+        }
 
         private Vector3 _defaultLocalPosition;
         private bool _pressed;
@@ -60,13 +69,17 @@ namespace Just5Store.Modules.PianoGame
             audioSource = GetComponentInParent<AudioSource>();
 
             _defaultLocalPosition = visualRoot.localPosition;
+            if (targetRenderer is SpriteRenderer sprite)
+                idleColor = sprite.color;
 
             ApplyIdleState();
 
             _initialized = true;
         }
 
-        public void Press()
+        public AudioClip Sample => pianoSound;
+
+        public void Press(bool playSound = true)
         {
             Initialize();
 
@@ -78,12 +91,14 @@ namespace Just5Store.Modules.PianoGame
             visualRoot.localPosition =
                 _defaultLocalPosition + Vector3.down * pressDepth;
 
-            if (pressedMaterial != null && targetRenderer != null)
+            if (targetRenderer is SpriteRenderer sprite)
+                sprite.color = PressedColor;
+            else if (pressedMaterial != null && targetRenderer != null)
                 targetRenderer.material = pressedMaterial;
 
             // Play the assigned piano sound
-            if (audioSource != null && pianoSound != null)
-                audioSource.PlayOneShot(pianoSound);
+            if (playSound && audioSource != null && pianoSound != null)
+                audioSource.PlayOneShot(pianoSound, SettingsManager.PianoVolume);
         }
 
         public void Release()
@@ -115,7 +130,9 @@ namespace Just5Store.Modules.PianoGame
 
         private void ApplyIdleState()
         {
-            if (idleMaterial != null && targetRenderer != null)
+            if (targetRenderer is SpriteRenderer sprite)
+                sprite.color = idleColor;
+            else if (idleMaterial != null && targetRenderer != null)
                 targetRenderer.material = idleMaterial;
         }
     }

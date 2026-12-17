@@ -13,7 +13,7 @@ public class MainMenuManager : MonoBehaviour
     // SETTINGS button
     public void OpenSettings()
     {
-        Debug.Log("Settings button clicked!");
+        SceneManager.LoadScene("SettingsScene");
     }
 
     // EXIT button

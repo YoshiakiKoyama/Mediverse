@@ -8,11 +8,14 @@ public class MidiKeyboardInput : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Piano piano;
+    [SerializeField] private RhythmJudge rhythmJudge;
 
     private List<MidiDevice> devices = new List<MidiDevice>();
 
     private void OnEnable()
     {
+        if (SongSelection.IsWatching) return;
+
         // Listen for connected MIDI devices
         InputSystem.onDeviceChange += OnDeviceChange;
 
@@ -66,7 +69,7 @@ public class MidiKeyboardInput : MonoBehaviour
     {
         int midiNumber = note.noteNumber;
 
-        Debug.Log("MIDI Note ON: " + midiNumber);
+        if (rhythmJudge) rhythmJudge.JudgeNote(midiNumber);
 
         if (piano != null)
             piano.Press(midiNumber);

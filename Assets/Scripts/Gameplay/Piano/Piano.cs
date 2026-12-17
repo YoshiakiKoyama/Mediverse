@@ -23,6 +23,10 @@ namespace Just5Store.Modules.PianoGame
 
         private void Awake()
         {
+            if (TryGetComponent(out Piano2D layout))
+                foreach (var key in pianoKeys)
+                    if (key != null) key.PressedColor = layout.PressedColor;
+
             Initialize();
         }
 
@@ -167,7 +171,7 @@ namespace Just5Store.Modules.PianoGame
             return pianoKeys == null || keyIndex < 0 || keyIndex >= pianoKeys.Length;
         }
 
-        private bool IsSharpByMidi(int midiNote)
+        internal static bool IsSharpByMidi(int midiNote)
         {
             int noteIndex = midiNote % 12;
 

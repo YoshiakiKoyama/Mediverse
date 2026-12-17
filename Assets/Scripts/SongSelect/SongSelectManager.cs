@@ -1,66 +1,44 @@
-using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.SceneManagement;
+using System;
 using TMPro;
-using System.IO;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class SongSelectManager : MonoBehaviour
 {
-    [Header("Song List")]
     [SerializeField] private Transform songListContent;
     [SerializeField] private Button songButtonPrefab;
+    private bool loading;
+
+    private void Awake() => SongSelection.Reset();
 
     private void Start()
     {
-        LoadSongs();
+        var songs = Resources.LoadAll<TextAsset>("Midi");
+        Array.Sort(songs, (a, b) => string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase));
+        foreach (var song in songs)
+        {
+            var button = Instantiate(songButtonPrefab, songListContent);
+            var label = button.transform.Find("Text (TMP)")?.GetComponent<TMP_Text>();
+            if (label) label.text = SongSelection.Title(song);
+            button.onClick.AddListener(() => PlaySong(song, GameplayMode.Play));
+
+            var watch = button.transform.Find("WatchButton")?.GetComponent<Button>();
+            if (watch) watch.onClick.AddListener(() => PlaySong(song, GameplayMode.Watch));
+        }
+        if (songs.Length == 0) Debug.LogWarning("No MIDI songs in Resources/Midi.");
     }
 
-    private void LoadSongs()
+    private void PlaySong(TextAsset song, GameplayMode mode)
     {
-        string midiFolder = Path.Combine(Application.dataPath, "Midi");
-
-        if (!Directory.Exists(midiFolder))
-        {
-            Debug.LogError("MIDI folder not found: " + midiFolder);
-            return;
-        }
-
-        string[] midiFiles = Directory.GetFiles(midiFolder, "*.mid.bytes");
-
-        foreach (string midiFile in midiFiles)
-        {
-            Button button = Instantiate(songButtonPrefab, songListContent);
-
-            // Remove ".mid.bytes" from the displayed song name.
-            string songName = Path.GetFileName(midiFile)
-                .Replace(".mid.bytes", "");
-
-            TMP_Text buttonText = button.GetComponentInChildren<TMP_Text>();
-
-            if (buttonText != null)
-            {
-                buttonText.text = songName;
-            }
-
-            string selectedPath = midiFile;
-
-            button.onClick.AddListener(() => PlaySong(selectedPath));
-        }
-
-        Debug.Log("Loaded " + midiFiles.Length + " MIDI songs.");
-    }
-
-    private void PlaySong(string midiPath)
-    {
-        Debug.Log("Selected MIDI: " + midiPath);
-
-        SongSelection.SelectedMidiPath = midiPath;
-
-        SceneManager.LoadScene("GameplayScene");
+        if (loading) return;
+        loading = true;
+        SongSelection.Select(song, mode);
+        SceneManager.LoadSceneAsync("GameplayScene");
     }
 
     public void BackToMenu()
     {
-        SceneManager.LoadScene("MainMenuScene");
+        if (!loading) SceneManager.LoadScene("MainMenuScene");
     }
 }

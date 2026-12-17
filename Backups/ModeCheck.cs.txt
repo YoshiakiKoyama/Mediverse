@@ -1,0 +1,164 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using TMPro;
+using System.Linq;
+using System.Collections.Generic;
+using Just5Store.Modules.PianoGame;
+using Object=UnityEngine.Object;
+
+public static class ModeCheck
+{
+    static T Get<T>() where T:Component => Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);
+    static TMP_Text Label(Transform parent,string name,Vector2 pos,Vector2 size,float font){
+        var t=new GameObject(name,typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        t.transform.SetParent(parent,false);
+        t.rectTransform.sizeDelta=size;t.rectTransform.anchoredPosition=pos;
+        t.text="PLAY MODE";t.alignment=TextAlignmentOptions.Center;t.color=new Color32(101,219,237,255);
+        t.fontSize=font;t.characterSpacing=4;t.fontStyle=FontStyles.Bold;t.raycastTarget=false;
+        return t;
+    }
+    static void Bind(Object target,TMP_Text t){
+        var so=new SerializedObject(target);so.FindProperty("modeText").objectReferenceValue=t;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    static void Setup(){
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/GameplayScene.unity");
+        var header=GameObject.Find("TitlePanel").transform;
+        if(!header.Find("Gameplay Mode")){
+            var badge=Label(header,"Gameplay Mode",new Vector2(140,0),new Vector2(240,50),25);
+            badge.rectTransform.anchorMin=badge.rectTransform.anchorMax=new Vector2(0,.5f);
+            Bind(Get<GameplayManager>(),badge);
+            var results=Get<ResultsUI>();
+            var root=results.transform.Find("Results Layout");
+            var heading=root.Find("Results").GetComponent<TMP_Text>();
+            heading.rectTransform.anchoredPosition=new Vector2(0,422);
+            heading.rectTransform.sizeDelta=new Vector2(700,72);
+            heading.fontSizeMax=56;
+            var title=root.Find("Song Title").GetComponent<RectTransform>();
+            title.anchoredPosition=new Vector2(0,317);title.sizeDelta=new Vector2(1320,52);
+            Bind(results,Label(root,"Results Mode",new Vector2(0,364),new Vector2(420,36),25));
+            EditorSceneManager.MarkSceneDirty(scene);
+            if(!EditorSceneManager.SaveScene(scene)) throw new System.Exception("save");
+        }
+        string path="Assets/Prefab/SongButton.prefab";
+        var row=PrefabUtility.LoadPrefabContents(path);
+        var watch=row.transform.Find("WatchButton").GetComponent<RectTransform>();
+        var name=row.transform.Find("Text (TMP)").GetComponent<TMP_Text>();
+        var label=watch.GetComponentInChildren<TMP_Text>();
+        ((RectTransform)row.transform).sizeDelta=new Vector2(0,56);
+        watch.anchorMin=new Vector2(1,0);watch.anchorMax=new Vector2(1,1);
+        watch.pivot=new Vector2(1,.5f);watch.sizeDelta=new Vector2(95,-10);watch.anchoredPosition=new Vector2(-5,0);
+        watch.SetAsLastSibling();
+        name.rectTransform.offsetMin=new Vector2(10,3);name.rectTransform.offsetMax=new Vector2(-106,-3);
+        name.alignment=TextAlignmentOptions.MidlineLeft;name.enableAutoSizing=true;
+        name.fontSizeMin=12;name.fontSizeMax=24;name.overflowMode=TextOverflowModes.Ellipsis;
+        name.raycastTarget=false;label.raycastTarget=false;label.text="WATCH";label.fontSize=18;
+        label.enableAutoSizing=true;label.fontSizeMin=13;label.fontSizeMax=18;
+        PrefabUtility.SaveAsPrefabAsset(row,path);PrefabUtility.UnloadPrefabContents(row);
+    }
+    public static void Run(){
+        // Scene and prefab already saved.
+        EditorSceneManager.OpenScene("Assets/Scenes/SongSelectScene.unity");
+        SessionState.SetBool("modeCheck",true);
+        EditorApplication.EnterPlaymode();
+    }
+    static int step;
+    static double start;
+    static GameplayManager previous;
+    static bool sound,animation,falling,hit;
+    static int lastPerfect;
+    [InitializeOnLoadMethod] static void Init(){
+        if(!SessionState.GetBool("modeCheck",false))return;
+        start=EditorApplication.timeSinceStartup;EditorApplication.update+=Tick;
+    }
+    static void Tick(){
+        try{Test();}catch(System.Exception ex){Debug.LogException(ex);Finish(1);}
+    }
+    static void Check(bool value,string reason){if(!value)throw new System.Exception(reason+" step="+step);}
+    static void Click(Button btn){
+        Canvas.ForceUpdateCanvases();
+        var r=(RectTransform)btn.transform;
+        var position=RectTransformUtility.WorldToScreenPoint(null,r.TransformPoint(r.rect.center));
+        var data=new PointerEventData(EventSystem.current){position=position};
+        var list=new List<RaycastResult>();EventSystem.current.RaycastAll(data,list);
+        Check(list.Count>0 && list[0].gameObject.GetComponentInParent<Button>()==btn,"raycast "+btn.name+" at "+position+" hits="+string.Join(",",list.Select(h=>h.gameObject.name)));
+        ExecuteEvents.ExecuteHierarchy(list[0].gameObject,data,ExecuteEvents.pointerClickHandler);
+    }
+    static void Test(){
+        Check(EditorApplication.timeSinceStartup-start<100,"timeout");
+        if(!EditorApplication.isPlaying||Time.frameCount<5)return;
+        var scene=SceneManager.GetActiveScene().name;
+        if(scene=="SongSelectScene"){
+            if(Get<SongSelectManager>()?.didStart!=true)return;
+            if(step!=0&&step!=5&&step!=10&&step!=13)return;
+            Check(!SongSelection.IsWatching&&!SongSelection.SelectedSong,"stale");
+            if(step==13){Finish(0);return;}
+            var row=Object.FindObjectsByType<Button>().Single(b=>b.transform.Find("WatchButton")&&
+                b.transform.Find("Text (TMP)").GetComponent<TMP_Text>().text.StartsWith(step==10?"Pokemon":"testc4"));
+            var watch=row.transform.Find("WatchButton").GetComponent<Button>();
+            bool watching=step!=5;
+            Click(watching?watch:row);
+            (watching?row:watch).onClick.Invoke();
+            Check(SongSelection.IsWatching==watching,"mode");
+            Debug.Log("PASS select "+SongSelection.SelectedMode+" "+SongSelection.SelectedSong.name);
+            step++;return;
+        }
+        if(scene!="GameplayScene"||step==5||step==10||step==13)return;
+        var manager=Get<GameplayManager>();
+        if(!manager||!manager.didStart)return;
+        var judge=Get<RhythmJudge>();var reader=Get<MidiSongReader>();var clock=Get<SongClock>();
+        var panel=Get<ResultsUI>();bool watchingNow=step<5||step>=11;
+        string expected=watchingNow?"WATCH MODE":"PLAY MODE";
+        if(step==1||step==3||step==6||step==8||step==11){
+            if(manager==previous)return;
+            previous=manager;
+            Check(manager.Mode==SongSelection.SelectedMode&&SongSelection.IsWatching==watchingNow,"loaded mode");
+            Check(reader.LoadedSong==SongSelection.SelectedSong&&reader.LoadedSong.name.StartsWith(step==11?"Pokemon":"testc4"),"song");
+            Check(!panel.gameObject.activeSelf&&judge.Perfect+judge.Miss+judge.MaxCombo==0&&clock.SongTime<0,"reset");
+            Check(GameObject.Find("Gameplay Mode").GetComponent<TMP_Text>().text==expected,"badge");
+            Check(Object.FindObjectsByType<MidiAutoPlayer>().Length==1,"autoplayer count");
+            if(watchingNow) Check(judge.Total==reader.Notes.Count,"watch denominator");
+            Debug.Log("PASS start "+step+" "+expected+" notes="+judge.Total);
+            step++;sound=animation=falling=hit=false;lastPerfect=0;
+        }
+        if(step==12&&!panel.gameObject.activeSelf){
+            var advance=typeof(RhythmJudge).GetMethod("Advance",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            foreach(double t in new[]{0d,1d,12.75,82.45,82.45,95d}){
+                advance.Invoke(judge,new object[]{t});
+                Check(judge.Perfect==reader.Notes.Count(n=>n.startTime<=t),"jump "+t);
+            }
+            typeof(SongClock).GetProperty("SongTime").SetValue(clock,reader.SongDuration+3);
+            manager.SendMessage("Update");return;
+        }
+        if(!panel.gameObject.activeSelf){
+            var player=Get<MidiAutoPlayer>();
+            sound|=player.GetComponents<AudioSource>().Any(a=>a.clip && a.isPlaying);
+            var key=Get<Piano>().GetKeyByMidi(60);
+            animation|=key.GetComponent<SpriteRenderer>().color==key.PressedColor;
+            falling|=Get<MidiNoteSpawner>().transform.childCount>0;
+            if(watchingNow){
+                int before=judge.Perfect;
+                judge.JudgeNote(60);judge.JudgeNote(60);
+                Check(judge.Perfect==before&&before>=lastPerfect&&before<=judge.Total&&judge.Miss==0,"manual interference");
+                lastPerfect=before;
+            }else if(step==7&&!hit&&clock.SongTime>=reader.Notes[0].startTime){judge.JudgeNote(60);hit=true;}
+            return;
+        }
+        Check(panel.transform.Find("Results Layout/Results Mode").GetComponent<TMP_Text>().text==expected,"results mode");
+        if(watchingNow){
+            Check(judge.Total>0&&judge.Perfect==judge.Total&&judge.MaxCombo==judge.Total&&judge.CurrentCombo==judge.Total&&judge.Accuracy==100&&judge.Score==1000000&&judge.Rank=="S"&&judge.Miss+judge.Good+judge.Great==0,"perfect");
+            Check(GameObject.Find("Score").GetComponent<TMP_Text>().text=="1,000,000","display score");
+        }else Check(judge.Miss==judge.Total-(step==7?1:0)&&judge.Score<1000000,"play score");
+        Debug.Log("PASS results step="+step+" perfect="+judge.Perfect+" miss="+judge.Miss+" score="+judge.Score+" voice="+sound+" key="+animation+" notes="+falling);
+        if(step!=12)Check(sound&&animation&&falling,"playback");
+        var action=GameObject.Find(step==2||step==7?"RetryButton":"BackButton").GetComponent<Button>();
+        step++;Click(action);
+    }
+    static void Finish(int code){
+        Debug.Log("MODE CHECK "+code+" step "+step);SessionState.EraseBool("modeCheck");EditorApplication.Exit(code);
+    }
+}
