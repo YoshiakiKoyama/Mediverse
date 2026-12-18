@@ -29,6 +29,7 @@ public class MidiNoteSpawner : MonoBehaviour
 
     private void Update()
     {
+        if (!songClock.IsPlaying) return;
         double now = songClock.SongTime;
         float top = view.transform.position.y + view.orthographicSize;
         double horizon = now + (top - hitLineY) / fallSpeed + 0.1;

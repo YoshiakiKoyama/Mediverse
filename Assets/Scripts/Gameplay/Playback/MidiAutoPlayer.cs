@@ -45,6 +45,7 @@ public class MidiAutoPlayer : MonoBehaviour
 
     private void Update()
     {
+        if (!songClock.IsPlaying) return;
         if (!autoplay && !SongSelection.IsWatching)
         {
             if (playing) StopPlayback();
@@ -107,7 +108,7 @@ public class MidiAutoPlayer : MonoBehaviour
         {
             var note = held[i];
             if (note.endTime > now) continue;
-            if (--counts[note.noteNumber] == 0) piano.Release(note.noteNumber);
+            if (--counts[note.noteNumber] == 0) piano.GetKeyByMidi(note.noteNumber)?.SetAutoHeld(false);
             held.RemoveAt(i);
         }
 
@@ -117,14 +118,14 @@ public class MidiAutoPlayer : MonoBehaviour
             var note = notes[nextVisual++];
             if (note.endTime <= now) continue;
             if (counts[note.noteNumber]++ == 0)
-                piano.GetKeyByMidi(note.noteNumber)?.Press(false);
+                piano.GetKeyByMidi(note.noteNumber)?.SetAutoHeld(true);
             held.Add(note);
         }
     }
 
     private void OnDisable() => StopPlayback();
 
-    private void StopPlayback()
+    public void StopPlayback()
     {
         foreach (var voice in voices)
         {
@@ -132,7 +133,7 @@ public class MidiAutoPlayer : MonoBehaviour
             voice.end = 0;
         }
         if (piano)
-            foreach (var note in held) piano.Release(note.noteNumber);
+            foreach (var note in held) piano.GetKeyByMidi(note.noteNumber)?.SetAutoHeld(false);
         held.Clear();
         Array.Clear(counts, 0, counts.Length);
         nextAudio = nextVisual = 0;

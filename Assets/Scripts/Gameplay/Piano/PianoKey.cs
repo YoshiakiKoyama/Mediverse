@@ -31,6 +31,8 @@ namespace Just5Store.Modules.PianoGame
 
         private Vector3 _defaultLocalPosition;
         private bool _pressed;
+        private bool autoHeld;
+        private bool manualHeld;
         private bool _initialized;
 
         private void Awake()
@@ -79,10 +81,19 @@ namespace Just5Store.Modules.PianoGame
 
         public AudioClip Sample => pianoSound;
 
+        // Releasing a manual key must not cut off a sustained autoplay highlight.
+        public void SetAutoHeld(bool held)
+        {
+            autoHeld = held;
+            if (held) Press(false);
+            else if (!manualHeld) Release();
+        }
+
         public void Press(bool playSound = true)
         {
             Initialize();
 
+            if (playSound) manualHeld = true;
             if (_pressed)
                 return;
 
@@ -105,7 +116,8 @@ namespace Just5Store.Modules.PianoGame
         {
             Initialize();
 
-            if (!_pressed)
+            manualHeld = false;
+            if (autoHeld || !_pressed)
                 return;
 
             _pressed = false;

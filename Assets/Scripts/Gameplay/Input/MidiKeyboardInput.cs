@@ -1,87 +1,112 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
-using Just5Store.Modules.PianoGame;
-using Minis;
+using System;
 using System.Collections.Generic;
+using Just5Store.Modules.PianoGame;
+using RtMidi;
+using UnityEngine;
 
 public class MidiKeyboardInput : MonoBehaviour
 {
-    [Header("References")]
     [SerializeField] private Piano piano;
     [SerializeField] private RhythmJudge rhythmJudge;
 
-    private List<MidiDevice> devices = new List<MidiDevice>();
+    [SerializeField] private GameplayManager gameplay;
+
+    private MidiIn device;
+    private bool paused;
+    private readonly HashSet<int> held = new();
+    private readonly HashSet<int> releasedDuringPause = new();
+    private readonly Queue<(int note, bool pressed)> events = new();
+    public bool IsConnected => device != null;
 
     private void OnEnable()
     {
-        if (SongSelection.IsWatching) return;
+        if (SongSelection.IsWatching || !piano) return;
 
-        // Listen for connected MIDI devices
-        InputSystem.onDeviceChange += OnDeviceChange;
-
-        ConnectDevices();
-    }
-
-    private void OnDisable()
-    {
-        InputSystem.onDeviceChange -= OnDeviceChange;
-
-        DisconnectDevices();
-    }
-
-    private void OnDeviceChange(InputDevice device, InputDeviceChange change)
-    {
-        if (!(device is MidiDevice))
-            return;
-
-        DisconnectDevices();
-        ConnectDevices();
-    }
-
-    private void ConnectDevices()
-    {
-        foreach (var device in InputSystem.devices)
+        try
         {
-            if (!(device is MidiDevice midiDevice))
-                continue;
+            device = MidiIn.Create();
+            if (device.IsInvalid || !device.IsOk || device.PortCount == 0)
+            {
+                Disconnect();
+                return;
+            }
 
-            midiDevice.onWillNoteOn += OnNoteOn;
-            midiDevice.onWillNoteOff += OnNoteOff;
-
-            devices.Add(midiDevice);
-
-            Debug.Log("MIDI connected: " + midiDevice.description.product);
+            device.MessageReceived = OnMessage;
+            device.OpenPort(0);
+            if (!device.IsOk) throw new InvalidOperationException(device.Error);
+        }
+        catch (Exception ex)
+        {
+            Disconnect();
+            Debug.LogWarning("MIDI keyboard unavailable: " + ex.Message, this);
         }
     }
 
-    private void DisconnectDevices()
+    // RtMidi callbacks can run off the Unity thread.
+    private void OnMessage(double timestamp, ReadOnlySpan<byte> data)
     {
-        foreach (var device in devices)
+        if (data.Length < 3) return;
+        int command = data[0] & 0xF0;
+        if (command != 0x90 && command != 0x80) return;
+        bool pressed = command == 0x90 && data[2] > 0;
+        lock (events)
         {
-            device.onWillNoteOn -= OnNoteOn;
-            device.onWillNoteOff -= OnNoteOff;
+            if (!paused) events.Enqueue((data[1], pressed));
+            else if (!pressed) releasedDuringPause.Add(data[1]);
         }
-
-        devices.Clear();
     }
 
-    private void OnNoteOn(MidiNoteControl note, float velocity)
+    // Keep the port open. Ignore paused attacks and reconcile releases on resume.
+    public void SetPaused(bool value)
     {
-        int midiNumber = note.noteNumber;
-
-        if (rhythmJudge) rhythmJudge.JudgeNote(midiNumber);
-
-        if (piano != null)
-            piano.Press(midiNumber);
+        lock (events)
+        {
+            paused = value;
+            if (value)
+            {
+                while (events.TryDequeue(out var input))
+                    if (!input.pressed) releasedDuringPause.Add(input.note);
+            }
+            else
+            {
+                foreach (int note in releasedDuringPause) events.Enqueue((note, false));
+                releasedDuringPause.Clear();
+            }
+        }
     }
 
-    private void OnNoteOff(MidiNoteControl note)
+    private void Update()
     {
-        int midiNumber = note.noteNumber;
+        if (!gameplay.IsPlaying || gameplay.Mode == GameplayMode.Watch) return;
 
-        Debug.Log("MIDI Note OFF: " + midiNumber);
+        while (true)
+        {
+            (int note, bool pressed) input;
+            lock (events)
+                if (!events.TryDequeue(out input)) return;
 
-        if (piano != null)
-            piano.Release(midiNumber);
+            if (!piano.HasMidiNote(input.note)) continue;
+            if (input.pressed)
+            {
+                held.Add(input.note);
+                piano.Press(input.note);
+                rhythmJudge.JudgeNote(input.note);
+            }
+            else if (held.Remove(input.note)) piano.Release(input.note);
+        }
+    }
+
+    private void OnDisable() => Disconnect();
+
+    private void Disconnect()
+    {
+        device?.Dispose();
+        device = null;
+        lock (events)
+        {
+            events.Clear();
+            releasedDuringPause.Clear();
+        }
+        held.Clear();
     }
 }

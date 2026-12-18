@@ -1,9 +1,12 @@
 using UnityEngine;
 
-// Start after the scene has prepared its notes and samples. Sample once per frame.
+// Sample once per playing frame, before notes, judgment and keyboard input.
 [DefaultExecutionOrder(-100)]
 public class SongClock : MonoBehaviour
 {
+    [SerializeField] private GameplayManager gameplay;
+    public bool IsPlaying => gameplay.IsPlaying;
+
     [SerializeField, Min(0)] private float startDelay = 3f;
     public double StartDspTime { get; private set; }
     public double SongTime { get; private set; }
@@ -16,6 +19,7 @@ public class SongClock : MonoBehaviour
 
     private void Update()
     {
+        if (!IsPlaying) return;
         double target = AudioSettings.dspTime - StartDspTime;
         // Smooth audio buffer steps while following the DSP timeline after stalls.
         double predicted = SongTime + Time.unscaledDeltaTime;

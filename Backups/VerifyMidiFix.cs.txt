@@ -1,0 +1,35 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using System.Linq;
+
+public static class VerifyMidiFix
+{
+    public static void Run()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/GameplayScene.unity");
+        SessionState.SetBool("verifyMidiFix",true);
+        EditorApplication.EnterPlaymode();
+    }
+
+    [InitializeOnLoadMethod]
+    static void Init()
+    {
+        if(SessionState.GetBool("verifyMidiFix",false)) EditorApplication.update+=Tick;
+    }
+
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || Time.frameCount<10)return;
+        SessionState.EraseBool("verifyMidiFix");
+        var input=Object.FindAnyObjectByType<MidiKeyboardInput>();
+        var judge=Object.FindAnyObjectByType<RhythmJudge>();
+        var reader=Object.FindAnyObjectByType<MidiSongReader>();
+        bool ok=input && judge && reader && reader.Notes.Count>0 &&
+            new SerializedObject(judge).FindProperty("midiInput").objectReferenceValue==input &&
+            new SerializedObject(input).FindProperty("rhythmJudge").objectReferenceValue==judge &&
+            judge.Total==reader.Notes.Count(n=>input.IsConnected || n.noteNumber==60);
+        Debug.Log("MIDI CHECK "+ok+" connected="+input?.IsConnected+" notes="+reader?.Notes.Count+" playable="+judge?.Total);
+        EditorApplication.Exit(ok?0:1);
+    }
+}
