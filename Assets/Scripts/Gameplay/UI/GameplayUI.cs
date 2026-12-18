@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -13,6 +14,7 @@ public sealed class GameplayUI : MonoBehaviour
     [Header("Gameplay header")]
     [SerializeField] private TMP_Text gameplayTitle;
     [SerializeField] private TMP_Text gameplayMode;
+    [SerializeField] private TMP_Text liveAccuracyText;
 
     [Header("Results summary")]
     [SerializeField] private TMP_Text songTitle, modeText, score, rank, accuracy, maxCombo;
@@ -22,8 +24,20 @@ public sealed class GameplayUI : MonoBehaviour
 
     public void Initialize(string title, GameplayMode mode)
     {
+        SetLiveAccuracy(0);
         gameplayTitle.text = songTitle.text = title;
         gameplayMode.text = modeText.text = mode == GameplayMode.Watch ? "WATCH MODE" : "PLAY MODE";
+    }
+
+    public void SetLiveAccuracy(double value)
+    {
+        // Compare the displayed digits before allocating a new string or rebuilding TMP.
+        Span<char> buffer = stackalloc char[8];
+        if (!value.TryFormat(buffer, out int length, "F2", CultureInfo.InvariantCulture)) return;
+        buffer[length++] = '%';
+        var formatted = buffer.Slice(0, length);
+        if (!formatted.SequenceEqual(liveAccuracyText.text.AsSpan()))
+            liveAccuracyText.text = formatted.ToString();
     }
 
     public void ShowGameplay() => ShowOnly(gameplayPanel);

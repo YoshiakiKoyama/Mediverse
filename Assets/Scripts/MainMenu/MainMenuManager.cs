@@ -3,23 +3,17 @@ using UnityEngine.SceneManagement;
 
 public class MainMenuManager : MonoBehaviour
 {
-    // PLAY button
-    public void PlayGame()
+    private bool loading;
+
+    public void PlayGame() => Open("SongSelectScene");
+    public void OpenSettings() => Open("SettingsScene");
+
+    private void Open(string scene)
     {
-        SceneManager.LoadScene("SongSelectScene");
-        Debug.Log("Starting game...");
+        if (loading) return;
+        loading = true;
+        SceneManager.LoadSceneAsync(scene);
     }
 
-    // SETTINGS button
-    public void OpenSettings()
-    {
-        SceneManager.LoadScene("SettingsScene");
-    }
-
-    // EXIT button
-    public void ExitGame()
-    {
-        Debug.Log("Exiting Mediverse...");
-        Application.Quit();
-    }
+    public void ExitGame() => Application.Quit();
 }

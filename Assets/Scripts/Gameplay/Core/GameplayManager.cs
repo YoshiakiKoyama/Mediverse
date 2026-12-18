@@ -22,6 +22,7 @@ public sealed class GameplayManager : MonoBehaviour
     public GameplayState State { get; private set; } = GameplayState.Preparing;
     public bool IsPlaying => State == GameplayState.Playing;
     private bool previousAudioPause;
+    private int lastJudged;
 
     private void Awake()
     {
@@ -44,7 +45,15 @@ public sealed class GameplayManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (IsPlaying && songClock.SongTime >= midiReader.SongDuration + resultsDelay)
+        if (!IsPlaying) return;
+
+        if (lastJudged != judge.TotalJudged)
+        {
+            lastJudged = judge.TotalJudged;
+            ui.SetLiveAccuracy(judge.LiveAccuracy);
+        }
+
+        if (songClock.SongTime >= midiReader.SongDuration + resultsDelay)
             EndSong();
     }
 
@@ -75,9 +84,14 @@ public sealed class GameplayManager : MonoBehaviour
 
     private void EndSong()
     {
+        if (!IsPlaying) return;
         State = GameplayState.Results;
         judge.Finish();
+        if (lastJudged != judge.TotalJudged) ui.SetLiveAccuracy(judge.LiveAccuracy);
         ui.ShowResults(judge);
+
+        if (Mode == GameplayMode.Play && judge.Total > 0 && !judge.IsC4Only)
+            SongRecordManager.Submit(midiReader.LoadedSong, judge.Accuracy, judge.Rank);
     }
 
     public void Retry() => Navigate(true);

@@ -54,7 +54,11 @@ public class SettingsManager : MonoBehaviour
         language.onValueChanged.AddListener(_ => Refresh());
         display.onValueChanged.AddListener(_ => Refresh());
         apply.onClick.AddListener(Apply);
-        back.onClick.AddListener(() => SceneManager.LoadScene("MainMenuScene"));
+        back.onClick.AddListener(() =>
+        {
+            back.interactable = false;
+            SceneManager.LoadSceneAsync("MainMenuScene");
+        });
         Refresh();
         scroll.onValueChanged.AddListener(_ => HighlightSection());
         HighlightSection();

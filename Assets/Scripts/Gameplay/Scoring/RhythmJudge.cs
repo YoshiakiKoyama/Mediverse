@@ -39,9 +39,26 @@ public class RhythmJudge : MonoBehaviour
 
     public int Total => playable?.Count ?? 0;
 
-    public double Accuracy => Total == 0 ? 0 :
-        (Perfect * (watching ? 100d : perfectWeight) + Great * greatWeight +
-         Good * goodWeight + Miss * missWeight) / Total;
+    // Check the actual scored pitches, including any keyboard range filtering.
+    public bool IsC4Only
+    {
+        get
+        {
+            if (Total == 0) return false;
+            for (int i = 0; i < Total; i++)
+                if (playable[i].noteNumber != 60) return false;
+            return true;
+        }
+    }
+
+    public int TotalJudged => Perfect + Great + Good + Miss;
+
+    private double WeightedTotal =>
+        Perfect * (watching ? 100d : perfectWeight) + Great * greatWeight +
+        Good * goodWeight + Miss * missWeight;
+
+    public double LiveAccuracy => TotalJudged == 0 ? 0 : WeightedTotal / TotalJudged;
+    public double Accuracy => Total == 0 ? 0 : WeightedTotal / Total;
 
     public int Score => (int)Math.Round(
         Accuracy * 10000,
