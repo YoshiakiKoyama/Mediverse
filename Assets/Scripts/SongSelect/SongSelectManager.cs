@@ -1,63 +1,169 @@
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+/// <summary>Builds the song list and handles preview, Play and Watch navigation.</summary>
 public class SongSelectManager : MonoBehaviour
 {
+    [Header("Song list")]
     [SerializeField] private Transform songListContent;
     [SerializeField] private Button songButtonPrefab;
-    [SerializeField] private SongSelectUI ui;
+    [FormerlySerializedAs("ui")]
+    [SerializeField] private SongSelectUI songSelectUI;
 
-    private TextAsset selected;
-    private bool loading;
+    [Header("Library controls")]
+    [SerializeField] private TMP_InputField searchInput;
+    [SerializeField] private TMP_Dropdown difficultyFilter;
+    [SerializeField] private TMP_Dropdown sortOrder;
+    [SerializeField] private ScrollRect scrollView;
+    [SerializeField] private SongBackgroundUI background;
+
+    private readonly List<SongButtonUI> rows = new();
+    private SongButtonUI selectedRow;
+    private bool isLoading;
 
     private void Awake() => SongSelection.Reset();
 
     private void Start()
     {
-        ui.ClearSelection();
-        var songs = MenuMusicManager.Instance.Songs;
-        foreach (var song in songs)
-        {
-            var button = Instantiate(songButtonPrefab, songListContent);
-            button.transform.Find("Text (TMP)").GetComponent<TMP_Text>().text = SongSelection.Title(song);
-            button.onClick.AddListener(() => SelectSong(song, button));
-
-            var watch = button.transform.Find("WatchButton").GetComponent<Button>();
-            watch.onClick.AddListener(() => PlaySong(song, GameplayMode.Watch));
-        }
-        if (songs.Count == 0) Debug.LogWarning("No MIDI songs in Resources/Midi.");
+        searchInput.onValueChanged.AddListener(_ => Filter());
+        difficultyFilter.onValueChanged.AddListener(_ => Filter());
+        sortOrder.onValueChanged.AddListener(_ => Sort());
+        SongLibrary.Refreshed += BuildList;
+        BuildList();
     }
 
-    private void SelectSong(TextAsset song, Button button)
+    private void OnDestroy() => SongLibrary.Refreshed -= BuildList;
+
+    private void BuildList()
     {
-        if (loading) return;
-        if (selected == song)
+        foreach (Transform child in songListContent)
         {
-            PlaySong(song, GameplayMode.Play);
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+
+        string selectedId = selectedRow ? selectedRow.Song.Id : null;
+        selectedRow = null;
+        rows.Clear();
+        songSelectUI.ClearSelection();
+        foreach (var song in SongLibrary.Songs)
+        {
+            var button = Instantiate(songButtonPrefab, songListContent);
+            var row = button.GetComponent<SongButtonUI>();
+            row.Bind(song, songSelectUI.DifficultyColor(song.Difficulty));
+            rows.Add(row);
+            button.onClick.AddListener(() => SelectSong(row));
+            row.WatchButton.onClick.AddListener(() => PlaySong(song, GameplayMode.Watch));
+            if (song.Id == selectedId)
+            {
+                Display(row);
+            }
+        }
+
+        if (!selectedRow && selectedId != null)
+        {
+            background.Show(null);
+        }
+
+        Sort();
+        background.LoadThumbnails(rows.ToArray());
+    }
+
+    private void Sort()
+    {
+        rows.Sort((a, b) =>
+        {
+            int order = sortOrder.value switch
+            {
+                1 => a.Song.Difficulty.CompareTo(b.Song.Difficulty),
+                2 => a.Song.Duration.CompareTo(b.Song.Duration),
+                3 => a.Song.Bpm.CompareTo(b.Song.Bpm),
+                4 => b.BestAccuracy.CompareTo(a.BestAccuracy),
+                _ => 0
+            };
+            if (order != 0) return order;
+            int title = StringComparer.OrdinalIgnoreCase.Compare(a.Song.Title, b.Song.Title);
+            return title != 0 ? title : string.CompareOrdinal(a.Song.Id, b.Song.Id);
+        });
+
+        for (int i = 0; i < rows.Count; i++)
+        {
+            rows[i].transform.SetSiblingIndex(i);
+        }
+
+        Filter();
+    }
+
+    private void Filter()
+    {
+        string query = searchInput.text.Trim();
+        bool Matches(string text) => text?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        foreach (var row in rows)
+        {
+            var data = row.Song.Metadata;
+            bool level = difficultyFilter.value == 0 || difficultyFilter.value == (int)row.Song.Difficulty + 1;
+            bool match = Matches(data.title) || Matches(data.artist) || Matches(data.arranger) || Matches(data.genre);
+            row.gameObject.SetActive(level && match);
+        }
+
+        scrollView.StopMovement();
+        ((RectTransform)songListContent).anchoredPosition = Vector2.zero;
+    }
+
+    /// <summary>Returns to the main menu while the current song continues.</summary>
+    public void BackToMenu()
+    {
+        if (isLoading)
+        {
             return;
         }
 
-        var info = MenuMusicManager.Instance.Preview(song);
-        selected = info.count > 0 ? song : null;
-        ui.ShowSong(button, song, info.duration, info.count, SongRecordManager.Load(song));
+        isLoading = true;
+        SceneManager.LoadSceneAsync("MainMenuScene");
     }
 
-    private void PlaySong(TextAsset song, GameplayMode mode)
+    private void SelectSong(SongButtonUI row)
     {
-        if (loading) return;
-        if (MidiSongReader.ReadSong(song).notes.Count == 0) return;
-        loading = true;
+        if (isLoading)
+        {
+            return;
+        }
+
+        // The first click previews the song. A second click starts Play Mode.
+        if (selectedRow == row)
+        {
+            PlaySong(row.Song, GameplayMode.Play);
+            return;
+        }
+
+        MenuMusicManager.Instance.Preview(row.Song);
+        Display(row);
+    }
+
+    private void Display(SongButtonUI row)
+    {
+        if (selectedRow) selectedRow.SetSelected(false);
+        selectedRow = row;
+        row.SetSelected(true);
+        songSelectUI.ShowSong(row.Song, row.Records);
+        background.Show(row.Song.BackgroundPath);
+    }
+
+    private void PlaySong(SongData song, GameplayMode mode)
+    {
+        if (isLoading)
+        {
+            return;
+        }
+
+        isLoading = true;
         MenuMusicManager.Instance.Stop();
         SongSelection.Select(song, mode);
         SceneManager.LoadSceneAsync("GameplayScene");
-    }
-
-    public void BackToMenu()
-    {
-        if (loading) return;
-        loading = true;
-        SceneManager.LoadSceneAsync("MainMenuScene");
     }
 }

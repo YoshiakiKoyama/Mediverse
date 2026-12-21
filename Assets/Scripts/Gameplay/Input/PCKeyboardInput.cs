@@ -3,20 +3,11 @@ using UnityEngine.InputSystem;
 
 namespace Just5Store.Modules.PianoGame
 {
+    /// <summary>Maps physical keyboard keys to MIDI notes and forwards live presses to the judge.</summary>
     public class PCKeyboardInput : MonoBehaviour
     {
-        [Header("Piano")]
-        [SerializeField] private Piano piano;
-
-        [Header("Rhythm Game")]
-        [SerializeField] private GameplayManager gameplay;
-        [SerializeField] private RhythmJudge rhythmJudge;
-
-        [Header("Keyboard Settings")]
-        [SerializeField] private int startingNote = 50;
-
         private static readonly Key[] pianoKeys =
-        {
+                {
             // Bottom row
             Key.Z, Key.X, Key.C, Key.V, Key.B,
             Key.N, Key.M, Key.Comma, Key.Period, Key.Slash,
@@ -50,19 +41,35 @@ namespace Just5Store.Modules.PianoGame
             Key.Numpad9
         };
 
-        private readonly bool[] held = new bool[pianoKeys.Length];
+        [Header("Piano")]
+        [SerializeField] private Piano piano;
 
-        public bool CanPlay(int note) => note >= startingNote && note < startingNote + pianoKeys.Length;
+        [Header("Rhythm Game")]
+        [SerializeField] private GameplayManager gameplay;
+        [SerializeField] private RhythmJudge rhythmJudge;
+
+        [Header("Keyboard Settings")]
+        [Tooltip("MIDI pitch assigned to the first PC key in the mapping.")]
+        [SerializeField, Range(0, 127)] private int startingNote = 50;
+
+        private readonly bool[] held = new bool[pianoKeys.Length];
 
         private void Update()
         {
-            if (!gameplay.IsPlaying || gameplay.Mode == GameplayMode.Watch) return;
+            if (!gameplay.IsPlaying || gameplay.Mode == GameplayMode.Watch)
+            {
+                return;
+            }
 
             var keyboard = Keyboard.current;
             for (int i = 0; i < pianoKeys.Length; i++)
             {
                 int note = startingNote + i;
-                if (!piano.HasMidiNote(note)) continue;
+                if (!piano.HasMidiNote(note))
+                {
+                    continue;
+                }
+
                 var key = keyboard?[pianoKeys[i]];
                 if (key != null && key.wasPressedThisFrame)
                 {
@@ -79,5 +86,8 @@ namespace Just5Store.Modules.PianoGame
                 }
             }
         }
+
+        /// <summary>Checks whether the configured PC keyboard mapping covers a pitch.</summary>
+        public bool CanPlay(int note) => note >= startingNote && note < startingNote + pianoKeys.Length;
     }
 }

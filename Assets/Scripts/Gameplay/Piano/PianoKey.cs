@@ -2,150 +2,59 @@ using UnityEngine;
 
 namespace Just5Store.Modules.PianoGame
 {
-    public class PianoKey : MonoBehaviour
+    /// <summary>Highlights one sprite while either manual input or autoplay holds it.</summary>
+    [RequireComponent(typeof(SpriteRenderer))]
+    public sealed class PianoKey : MonoBehaviour
     {
-        [Header("References")]
-        [SerializeField] private Renderer targetRenderer;
-        [SerializeField] private Transform visualRoot;
-
-        [Header("Materials")]
-        [SerializeField] private Material idleMaterial;
-        [SerializeField] private Material pressedMaterial;
-
-        [Header("Animation")]
-        [SerializeField] private float pressDepth = 0.005f;
-
         [Header("Audio")]
         [SerializeField] private AudioClip pianoSound;
 
+        public AudioClip Sample => pianoSound;
+
+        private SpriteRenderer keySprite;
         private AudioSource audioSource;
         private Color idleColor;
-        public Color PressedColor { get; set; }
-
-        public void SetupSprite(AudioClip clip, Color color)
-        {
-            pianoSound = clip;
-            PressedColor = color;
-            pressDepth = 0;
-        }
-
-        private Vector3 _defaultLocalPosition;
-        private bool _pressed;
-        private bool autoHeld;
+        private Color pressedColor;
         private bool manualHeld;
-        private bool _initialized;
+        private bool autoHeld;
 
         private void Awake()
         {
-            Initialize();
-        }
-
-        public void Setup(Transform root, Material idle, Material pressed)
-        {
-            if (visualRoot == null)
-                visualRoot = root;
-
-            if (targetRenderer == null)
-                targetRenderer = GetComponent<Renderer>();
-
-            idleMaterial = idle;
-            pressedMaterial = pressed;
-
-#if UNITY_EDITOR
-            UnityEditor.EditorUtility.SetDirty(this);
-#endif
-        }
-
-        public void Initialize()
-        {
-            if (_initialized)
-                return;
-
-            if (visualRoot == null)
-                visualRoot = transform;
-
-            if (targetRenderer == null)
-                targetRenderer = GetComponent<Renderer>();
-
-            // Find the shared AudioSource on the parent Piano
+            keySprite = GetComponent<SpriteRenderer>();
+            idleColor = keySprite.color;
+            pressedColor = GetComponentInParent<Piano2D>().PressedColor;
             audioSource = GetComponentInParent<AudioSource>();
-
-            _defaultLocalPosition = visualRoot.localPosition;
-            if (targetRenderer is SpriteRenderer sprite)
-                idleColor = sprite.color;
-
-            ApplyIdleState();
-
-            _initialized = true;
         }
 
-        public AudioClip Sample => pianoSound;
-
-        // Releasing a manual key must not cut off a sustained autoplay highlight.
-        public void SetAutoHeld(bool held)
+        public void Press()
         {
-            autoHeld = held;
-            if (held) Press(false);
-            else if (!manualHeld) Release();
-        }
+            if (manualHeld) return;
 
-        public void Press(bool playSound = true)
-        {
-            Initialize();
-
-            if (playSound) manualHeld = true;
-            if (_pressed)
-                return;
-
-            _pressed = true;
-
-            visualRoot.localPosition =
-                _defaultLocalPosition + Vector3.down * pressDepth;
-
-            if (targetRenderer is SpriteRenderer sprite)
-                sprite.color = PressedColor;
-            else if (pressedMaterial != null && targetRenderer != null)
-                targetRenderer.material = pressedMaterial;
-
-            // Play the assigned piano sound
-            if (playSound && audioSource != null && pianoSound != null)
+            manualHeld = true;
+            keySprite.color = pressedColor;
+            // Autoplay already scheduled the sample for an overlapping press.
+            if (!autoHeld && audioSource && pianoSound)
+            {
                 audioSource.PlayOneShot(pianoSound, SettingsManager.PianoVolume);
+            }
         }
 
         public void Release()
         {
-            Initialize();
-
             manualHeld = false;
-            if (autoHeld || !_pressed)
-                return;
-
-            _pressed = false;
-
-            visualRoot.localPosition = _defaultLocalPosition;
-
-            ApplyIdleState();
+            UpdateColor();
         }
 
-        public void SetIdleMaterial(Material material)
+        public void SetAutoHeld(bool held)
         {
-            idleMaterial = material;
-
-            if (!_pressed)
-                ApplyIdleState();
+            autoHeld = held;
+            UpdateColor();
         }
 
-        public void SetPressedMaterial(Material material)
-        {
-            pressedMaterial = material;
-        }
+        private void UpdateColor() => keySprite.color = manualHeld || autoHeld ? pressedColor : idleColor;
 
-        private void ApplyIdleState()
-        {
-            if (targetRenderer is SpriteRenderer sprite)
-                sprite.color = idleColor;
-            else if (idleMaterial != null && targetRenderer != null)
-                targetRenderer.material = idleMaterial;
-        }
+#if UNITY_EDITOR
+        internal void AssignSample(AudioClip clip) => pianoSound = clip;
+#endif
     }
 }

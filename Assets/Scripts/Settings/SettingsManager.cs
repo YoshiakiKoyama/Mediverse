@@ -1,112 +1,369 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using RtMidi;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+/// <summary>Loads preferences, connects settings controls and tests the selected MIDI input.</summary>
 public class SettingsManager : MonoBehaviour
 {
+    private static readonly int[] frameRates = { 60, 120, 144, 240, -1 };
+    private static readonly string[] pitchNames = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+
+    // The stored dropdown index depends on this order.
+    private static readonly FullScreenMode[] displayModes =
+    {
+        FullScreenMode.ExclusiveFullScreen, FullScreenMode.Windowed, FullScreenMode.FullScreenWindow
+    };
+
     [Header("Navigation")]
-    public Button[] tabs;
-    public GameObject[] panels;
-    public ScrollRect scroll;
-    public Button apply, back;
-    public TMP_Text status;
+    [FormerlySerializedAs("tabs")]
+    [SerializeField] private Button[] sectionButtons;
+    [Tooltip("Sections in the same order as the navigation buttons.")]
+    [FormerlySerializedAs("panels")]
+    [SerializeField] private GameObject[] sectionPanels;
+    [FormerlySerializedAs("scroll")]
+    [SerializeField] private ScrollRect settingsScrollRect;
+    [FormerlySerializedAs("apply")]
+    [SerializeField] private Button applyButton;
+    [FormerlySerializedAs("back")]
+    [SerializeField] private Button backButton;
+    [FormerlySerializedAs("status")]
+    [SerializeField] private TMP_Text statusText;
 
-    [Header("Preferences")]
-    public TMP_Dropdown language, display;
-    public Toggle labels;
-    public TMP_Text labelState;
-    public Slider music, piano;
-    public TMP_Text musicValue, pianoValue;
+    [Header("General")]
+    [FormerlySerializedAs("language")]
+    [SerializeField] private TMP_Dropdown languageDropdown;
 
+    [Header("Graphics")]
+    [FormerlySerializedAs("display")]
+    [SerializeField] private TMP_Dropdown displayModeDropdown;
+    [FormerlySerializedAs("frameRate")]
+    [SerializeField] private TMP_Dropdown frameRateDropdown;
+    [FormerlySerializedAs("vsync")]
+    [SerializeField] private Toggle vSyncToggle;
+    [FormerlySerializedAs("vsyncState")]
+    [SerializeField] private TMP_Text vSyncStateText;
+
+    [Header("Audio")]
+    [FormerlySerializedAs("music")]
+    [SerializeField] private Slider musicVolumeSlider;
+    [FormerlySerializedAs("musicValue")]
+    [SerializeField] private TMP_Text musicVolumeText;
+    [FormerlySerializedAs("piano")]
+    [SerializeField] private Slider pianoVolumeSlider;
+    [FormerlySerializedAs("pianoValue")]
+    [SerializeField] private TMP_Text pianoVolumeText;
+    [FormerlySerializedAs("menuMusic")]
+    [SerializeField] private Slider menuMusicVolumeSlider;
+    [FormerlySerializedAs("menuValue")]
+    [SerializeField] private TMP_Text menuMusicVolumeText;
+
+    [Header("Gameplay")]
+    [FormerlySerializedAs("speed")]
+    [SerializeField] private Slider fallSpeedSlider;
+    [FormerlySerializedAs("speedValue")]
+    [SerializeField] private TMP_Text fallSpeedText;
+    [FormerlySerializedAs("labels")]
+    [SerializeField] private Toggle showLabelsToggle;
+    [FormerlySerializedAs("labelState")]
+    [SerializeField] private TMP_Text showLabelsStateText;
+    [FormerlySerializedAs("liveAccuracy")]
+    [SerializeField] private Toggle showLiveAccuracyToggle;
+    [FormerlySerializedAs("accuracyState")]
+    [SerializeField] private TMP_Text liveAccuracyStateText;
+
+    [Header("MIDI")]
+    [FormerlySerializedAs("midiDevice")]
+    [SerializeField] private TMP_Dropdown midiDeviceDropdown;
+    [FormerlySerializedAs("refreshDevices")]
+    [SerializeField] private Button refreshDevicesButton;
+    [FormerlySerializedAs("midiStatus")]
+    [SerializeField] private TMP_Text midiStatusText;
+    [FormerlySerializedAs("midiTest")]
+    [SerializeField] private TMP_Text midiTestText;
+
+    public static float FallSpeed => Mathf.Clamp(PlayerPrefs.GetFloat("FallSpeed", 1f), 0.5f, 3f);
+    public static bool ShowAccuracy => PlayerPrefs.GetInt("ShowLiveAccuracy", 1) != 0;
+    public static float MenuMusicVolume => PlayerPrefs.GetInt("MenuMusicVolume", PlayerPrefs.GetInt("MusicVolume", 100)) / 100f;
     public static float MusicVolume => PlayerPrefs.GetInt("MusicVolume", 100) / 100f;
     public static float PianoVolume => PlayerPrefs.GetInt("PianoVolume", 100) / 100f;
     public static bool ShowLabels => PlayerPrefs.GetInt("ShowLabels", 0) == 1;
 
-    private static readonly FullScreenMode[] modes = {
-        FullScreenMode.ExclusiveFullScreen, FullScreenMode.Windowed, FullScreenMode.FullScreenWindow
-    };
+    private List<string> ports = new();
+    private MidiIn midiInput;
+    private int lastNote = -1;
+    private string selectedPort;
+    private string offlinePort;
+
+    private void Start()
+    {
+        for (int i = 0; i < sectionButtons.Length; i++)
+        {
+            int index = i;
+            sectionButtons[i].onClick.AddListener(() => ScrollToSection(index));
+        }
+
+        LoadPreferences();
+        BindControls();
+        Refresh();
+        settingsScrollRect.onValueChanged.AddListener(_ => HighlightSection());
+        HighlightSection();
+    }
+
+    private void Update()
+    {
+        int note = Interlocked.Exchange(ref lastNote, -1);
+        if (note >= 0)
+        {
+            midiTestText.text = $"{pitchNames[note % 12]}{note / 12 - 1} ({note})";
+        }
+    }
+
+    private void OnDisable() => CloseInput();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RestoreDisplay()
     {
+        QualitySettings.vSyncCount = PlayerPrefs.GetInt("VSync", QualitySettings.vSyncCount) > 0 ? 1 : 0;
+        Application.targetFrameRate = PlayerPrefs.GetInt("FrameRate", -1);
         if (!Application.isEditor && PlayerPrefs.HasKey("DisplayMode"))
-            Screen.fullScreenMode = modes[Mathf.Clamp(PlayerPrefs.GetInt("DisplayMode"), 0, 2)];
+        {
+            Screen.fullScreenMode = displayModes[Mathf.Clamp(PlayerPrefs.GetInt("DisplayMode"), 0, 2)];
+        }
     }
 
-    private void Start()
+    private void LoadPreferences()
     {
-        for (int i = 0; i < tabs.Length; i++)
-        {
-            int index = i;
-            tabs[i].onClick.AddListener(() => ScrollToSection(index));
-        }
+        languageDropdown.value = PlayerPrefs.GetInt("Language", 0);
+        displayModeDropdown.value = PlayerPrefs.GetInt("DisplayMode", Math.Max(0, Array.IndexOf(displayModes, Screen.fullScreenMode)));
+        showLabelsToggle.isOn = ShowLabels;
+        musicVolumeSlider.value = MusicVolume * 100;
+        pianoVolumeSlider.value = PianoVolume * 100;
 
-        language.value = PlayerPrefs.GetInt("Language", 0);
-        display.value = PlayerPrefs.GetInt("DisplayMode", Screen.fullScreenMode == FullScreenMode.Windowed ? 1 : 2);
-        labels.isOn = ShowLabels;
-        music.value = MusicVolume * 100;
-        piano.value = PianoVolume * 100;
+        menuMusicVolumeSlider.value = MenuMusicVolume * 100;
+        fallSpeedSlider.value = FallSpeed;
+        showLiveAccuracyToggle.isOn = ShowAccuracy;
+        frameRateDropdown.value = Array.IndexOf(frameRates, Application.targetFrameRate);
+        vSyncToggle.isOn = QualitySettings.vSyncCount > 0;
+        // No saved choice selects the first port. An empty string means No Device.
+        selectedPort = PlayerPrefs.HasKey("MidiPort") ? PlayerPrefs.GetString("MidiPort") : null;
+        RefreshDevices();
+    }
 
-        labels.onValueChanged.AddListener(_ => Refresh());
-        music.onValueChanged.AddListener(_ => Refresh());
-        piano.onValueChanged.AddListener(_ => Refresh());
-        language.onValueChanged.AddListener(_ => Refresh());
-        display.onValueChanged.AddListener(_ => Refresh());
-        apply.onClick.AddListener(Apply);
-        back.onClick.AddListener(() =>
+    private void BindControls()
+    {
+        refreshDevicesButton.onClick.AddListener(RefreshDevices);
+        midiDeviceDropdown.onValueChanged.AddListener(index =>
         {
-            back.interactable = false;
+            if (index <= ports.Count)
+            {
+                selectedPort = index == 0 ? "" : ports[index - 1];
+            }
+            else
+            {
+                selectedPort = offlinePort;
+            }
+
+            Connect();
+            Refresh();
+        });
+
+        fallSpeedSlider.onValueChanged.AddListener(value =>
+        {
+            fallSpeedSlider.SetValueWithoutNotify(Mathf.Round(value * 100) / 100);
+            Refresh();
+        });
+        menuMusicVolumeSlider.onValueChanged.AddListener(_ => Refresh());
+        showLiveAccuracyToggle.onValueChanged.AddListener(_ => Refresh());
+        frameRateDropdown.onValueChanged.AddListener(_ => Refresh());
+        vSyncToggle.onValueChanged.AddListener(_ => Refresh());
+        showLabelsToggle.onValueChanged.AddListener(_ => Refresh());
+        musicVolumeSlider.onValueChanged.AddListener(_ => Refresh());
+        pianoVolumeSlider.onValueChanged.AddListener(_ => Refresh());
+        languageDropdown.onValueChanged.AddListener(_ => Refresh());
+        displayModeDropdown.onValueChanged.AddListener(_ => Refresh());
+        applyButton.onClick.AddListener(Apply);
+        backButton.onClick.AddListener(() =>
+        {
+            backButton.interactable = false;
             SceneManager.LoadSceneAsync("MainMenuScene");
         });
-        Refresh();
-        scroll.onValueChanged.AddListener(_ => HighlightSection());
-        HighlightSection();
     }
 
     private void ScrollToSection(int index)
     {
-        float distance = scroll.content.rect.height - scroll.viewport.rect.height;
-        if (distance <= 0) return;
+        float distance = settingsScrollRect.content.rect.height - settingsScrollRect.viewport.rect.height;
+        if (distance <= 0)
+        {
+            return;
+        }
 
-        scroll.StopMovement();
-        float top = -((RectTransform)panels[index].transform).anchoredPosition.y;
-        scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(top / distance);
+        settingsScrollRect.StopMovement();
+        float top = -((RectTransform)sectionPanels[index].transform).anchoredPosition.y;
+        settingsScrollRect.verticalNormalizedPosition = 1f - Mathf.Clamp01(top / distance);
         HighlightSection();
     }
 
     private void HighlightSection()
     {
         int selected = 0;
-        float offset = scroll.content.anchoredPosition.y;
-        for (int i = 1; i < panels.Length; i++)
+        float offset = settingsScrollRect.content.anchoredPosition.y;
+        for (int i = 1; i < sectionPanels.Length; i++)
         {
-            float top = -((RectTransform)panels[i].transform).anchoredPosition.y;
-            if (top <= offset + 15f) selected = i;
+            float top = -((RectTransform)sectionPanels[i].transform).anchoredPosition.y;
+            if (top <= offset + 15f)
+            {
+                selected = i;
+            }
         }
-        if (scroll.verticalNormalizedPosition <= 0.001f) selected = panels.Length - 1;
 
-        for (int i = 0; i < tabs.Length; i++)
-            tabs[i].image.color = i == selected ? new Color32(43, 67, 88, 255) : Color.clear;
+        if (settingsScrollRect.verticalNormalizedPosition <= 0.001f)
+        {
+            selected = sectionPanels.Length - 1;
+        }
+
+        for (int i = 0; i < sectionButtons.Length; i++)
+        {
+            sectionButtons[i].image.color = i == selected ? new Color32(43, 67, 88, 255) : Color.clear;
+        }
     }
 
     private void Refresh()
     {
-        musicValue.text = music.value + "%";
-        pianoValue.text = piano.value + "%";
-        labelState.text = labels.isOn ? "On" : "Off";
-        status.text = "";
+        menuMusicVolumeText.text = menuMusicVolumeSlider.value + "%";
+        fallSpeedText.text = fallSpeedSlider.value.ToString("0.00") + "\u00D7";
+        liveAccuracyStateText.text = showLiveAccuracyToggle.isOn ? "On" : "Off";
+        vSyncStateText.text = vSyncToggle.isOn ? "On" : "Off";
+        // Desktop VSync takes precedence over the software frame cap.
+        frameRateDropdown.interactable = !vSyncToggle.isOn;
+        musicVolumeText.text = musicVolumeSlider.value + "%";
+        pianoVolumeText.text = pianoVolumeSlider.value + "%";
+        showLabelsStateText.text = showLabelsToggle.isOn ? "On" : "Off";
+        statusText.text = "";
     }
 
     private void Apply()
     {
-        PlayerPrefs.SetInt("Language", language.value);
-        PlayerPrefs.SetInt("ShowLabels", labels.isOn ? 1 : 0);
-        PlayerPrefs.SetInt("MusicVolume", (int)music.value);
-        PlayerPrefs.SetInt("PianoVolume", (int)piano.value);
-        PlayerPrefs.SetInt("DisplayMode", display.value);
+        PlayerPrefs.SetInt("Language", languageDropdown.value);
+        PlayerPrefs.SetInt("ShowLabels", showLabelsToggle.isOn ? 1 : 0);
+        PlayerPrefs.SetInt("MusicVolume", (int)musicVolumeSlider.value);
+        PlayerPrefs.SetInt("PianoVolume", (int)pianoVolumeSlider.value);
+        PlayerPrefs.SetInt("DisplayMode", displayModeDropdown.value);
+        PlayerPrefs.SetInt("MenuMusicVolume", (int)menuMusicVolumeSlider.value);
+        PlayerPrefs.SetFloat("FallSpeed", fallSpeedSlider.value);
+        PlayerPrefs.SetInt("ShowLiveAccuracy", showLiveAccuracyToggle.isOn ? 1 : 0);
+        PlayerPrefs.SetInt("VSync", vSyncToggle.isOn ? 1 : 0);
+        PlayerPrefs.SetInt("FrameRate", frameRates[frameRateDropdown.value]);
+        if (selectedPort != null)
+        {
+            PlayerPrefs.SetString("MidiPort", selectedPort);
+        }
+
         PlayerPrefs.Save();
         RestoreDisplay();
-        status.text = "Saved";
+        statusText.text = "Saved";
+    }
+
+    private void RefreshDevices()
+    {
+        CloseInput();
+        ports.Clear();
+        bool failed = false;
+        try
+        {
+            using var probe = MidiIn.Create();
+            if (probe.IsInvalid || !probe.IsOk)
+            {
+                throw new InvalidOperationException();
+            }
+
+            ports = MidiKeyboardInput.PortNames(probe);
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            Debug.LogWarning("MIDI scan failed: " + ex.Message);
+        }
+
+        if (selectedPort == null && ports.Count > 0)
+        {
+            selectedPort = ports[0];
+        }
+
+        var options = new List<string> { "No Device" };
+        options.AddRange(ports);
+        int index = ports.IndexOf(selectedPort) + 1;
+        if (index == 0 && !string.IsNullOrEmpty(selectedPort))
+        {
+            offlinePort = selectedPort;
+            index = options.Count;
+            options.Add(selectedPort + " (offline)");
+        }
+
+        midiDeviceDropdown.ClearOptions();
+        midiDeviceDropdown.AddOptions(options);
+        midiDeviceDropdown.SetValueWithoutNotify(index);
+        Connect();
+        if (failed)
+        {
+            midiStatusText.text = "MIDI unavailable";
+        }
+    }
+
+    private void Connect()
+    {
+        CloseInput();
+        midiTestText.text = "Waiting for input";
+        midiStatusText.text = "Disconnected";
+        int port = ports.IndexOf(selectedPort);
+        if (port < 0)
+        {
+            return;
+        }
+        try
+        {
+            midiInput = MidiIn.Create();
+            if (midiInput.IsInvalid || !midiInput.IsOk ||
+                MidiKeyboardInput.PortNames(midiInput).IndexOf(selectedPort) != port)
+            {
+                throw new InvalidOperationException("Refresh the device list.");
+            }
+
+            midiInput.MessageReceived = ReceiveNote;
+            midiInput.OpenPort(port);
+            if (!midiInput.IsOk)
+            {
+                throw new InvalidOperationException(midiInput.Error);
+            }
+
+            midiStatusText.text = "Connected";
+        }
+        catch (Exception ex)
+        {
+            CloseInput();
+            midiStatusText.text = "Connection failed";
+            Debug.LogWarning("MIDI test unavailable: " + ex.Message);
+        }
+    }
+
+    // RtMidi can invoke this off the main thread.
+    private void ReceiveNote(double time, ReadOnlySpan<byte> data)
+    {
+        if (data.Length >= 3 && (data[0] & 0xF0) == 0x90 && data[2] > 0)
+        {
+            Interlocked.Exchange(ref lastNote, data[1]);
+        }
+    }
+
+    private void CloseInput()
+    {
+        midiInput?.Dispose();
+        midiInput = null;
+        Interlocked.Exchange(ref lastNote, -1);
     }
 }

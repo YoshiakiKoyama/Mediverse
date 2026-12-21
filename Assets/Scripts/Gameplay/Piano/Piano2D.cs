@@ -2,20 +2,29 @@ using UnityEngine;
 
 namespace Just5Store.Modules.PianoGame
 {
+    /// <summary>Creates optional key labels and provides editor tools for the 2D piano.</summary>
+    [RequireComponent(typeof(Piano))]
     public sealed class Piano2D : MonoBehaviour
     {
+        private const float Width = 52f;
+
+        [Header("Keyboard references")]
         [SerializeField] private SpriteRenderer hitLine;
-        [SerializeField] private AudioClip[] samples;
+
+        [Header("Appearance")]
         [SerializeField] private Color pressedColor = new Color(0.2f, 0.85f, 1f);
 
-        private const float Width = 52f;
+        public Color PressedColor => pressedColor;
 
         private void Start()
         {
-            if (!SettingsManager.ShowLabels) return;
+            if (!SettingsManager.ShowLabels)
+            {
+                return;
+            }
             string[] names = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
             var piano = GetComponent<Piano>();
-            for (int midi = piano.StartMidiNote; midi <= piano.EndMidiNote; midi++)
+            for (int midi = Piano.StartMidiNote; midi <= Piano.EndMidiNote; midi++)
             {
                 var key = piano.GetKeyByMidi(midi);
                 bool sharp = Piano.IsSharpByMidi(midi);
@@ -31,25 +40,27 @@ namespace Just5Store.Modules.PianoGame
             }
         }
 
-        public Color PressedColor => pressedColor;
-
 #if UNITY_EDITOR
         [ContextMenu("Generate Keys")]
         private void GenerateKeys()
         {
             if (Application.isPlaying || GetComponentInChildren<PianoKey>(true) != null)
+            {
                 return;
+            }
 
             var piano = GetComponent<Piano>();
-            UnityEditor.Undo.RecordObject(piano, "Generate Keys");
+
             int white = 0;
-            for (int i = 0; i < 88; i++)
+            for (int midi = Piano.StartMidiNote; midi <= Piano.EndMidiNote; midi++)
             {
-                int midi = 21 + i;
                 bool sharp = Piano.IsSharpByMidi(midi);
                 float x = white - Width / 2 + (sharp ? 0 : 0.5f);
                 float height = sharp ? 3.1f : 5f;
-                if (!sharp) white++;
+                if (!sharp)
+                {
+                    white++;
+                }
 
                 var key = new GameObject($"Key {midi}");
                 key.transform.SetParent(transform, false);
@@ -60,10 +71,35 @@ namespace Just5Store.Modules.PianoGame
                 sprite.sharedMaterial = hitLine.sharedMaterial;
                 sprite.sortingOrder = sharp ? 2 : 1;
                 sprite.color = sharp ? new Color32(23, 29, 43, 255) : new Color32(244, 247, 252, 255);
-                key.AddComponent<PianoKey>().SetupSprite(samples[i], pressedColor);
+                key.AddComponent<PianoKey>();
                 UnityEditor.Undo.RegisterCreatedObjectUndo(key, "Generate Keys");
             }
+
             piano.CollectPianoKeys();
+            AssignSounds();
+        }
+
+        /// <summary>Assigns the numbered project samples without replacing missing clips with null.</summary>
+        [ContextMenu("Assign All 88 Piano Sounds")]
+        private void AssignSounds()
+        {
+            if (Application.isPlaying) return;
+
+            var piano = GetComponent<Piano>();
+            for (int midi = Piano.StartMidiNote; midi <= Piano.EndMidiNote; midi++)
+            {
+                var key = piano.GetKeyByMidi(midi);
+                var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(
+                    $"Assets/Audio/PianoSounds/{midi:000}.mp3");
+                if (!key || !clip)
+                {
+                    Debug.LogWarning($"Missing key or sample for MIDI {midi}.", this);
+                    continue;
+                }
+
+                UnityEditor.Undo.RecordObject(key, "Assign Piano Sounds");
+                key.AssignSample(clip);
+            }
         }
 #endif
     }

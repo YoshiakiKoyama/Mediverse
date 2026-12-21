@@ -1,77 +1,112 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using Just5Store.Modules.PianoGame;
+using UnityEngine;
+using UnityEngine.Serialization;
 
+/// <summary>Matches player input to playable notes and calculates judgment statistics.</summary>
 public class RhythmJudge : MonoBehaviour
 {
     [Header("Song and player inputs")]
     [SerializeField] private MidiSongReader midiReader;
     [SerializeField] private SongClock songClock;
-    [SerializeField] private PCKeyboardInput PCInput;
+    [FormerlySerializedAs("PCInput")]
+    [SerializeField] private PCKeyboardInput pcInput;
     [SerializeField] private MidiKeyboardInput midiInput;
 
     [Header("Timing windows (seconds)")]
+    [Tooltip("Maximum timing error in seconds for Perfect. Keep this within the Great window.")]
     [SerializeField, Min(0)] private float perfectWindow = 0.05f;
+    [Tooltip("Maximum timing error in seconds for Great. Keep this within the Good window.")]
     [SerializeField, Min(0)] private float greatWindow = 0.10f;
+    [Tooltip("Maximum timing error in seconds for a hit. Later notes count as misses.")]
     [SerializeField, Min(0)] private float goodWindow = 0.15f;
 
     [Header("Judgment weights (%)")]
-    [SerializeField, Range(0,100)] private int perfectWeight = 100;
-    [SerializeField, Range(0,100)] private int greatWeight = 80;
-    [SerializeField, Range(0,100)] private int goodWeight = 50;
-    [SerializeField, Range(0,100)] private int missWeight = 0;
+    [SerializeField, Range(0, 100)] private int perfectWeight = 100;
+    [SerializeField, Range(0, 100)] private int greatWeight = 80;
+    [SerializeField, Range(0, 100)] private int goodWeight = 50;
+    [SerializeField, Range(0, 100)] private int missWeight = 0;
 
     [Header("Minimum accuracy (%)")]
-    [SerializeField, Range(0,100)] private int rankS = 95;
-    [SerializeField, Range(0,100)] private int rankA = 90;
-    [SerializeField, Range(0,100)] private int rankB = 80;
-    [SerializeField, Range(0,100)] private int rankC = 70;
+    [SerializeField, Range(0, 100)] private int rankS = 95;
+    [SerializeField, Range(0, 100)] private int rankA = 90;
+    [SerializeField, Range(0, 100)] private int rankB = 80;
+    [SerializeField, Range(0, 100)] private int rankC = 70;
 
     public int Perfect { get; private set; }
     public int Great { get; private set; }
     public int Good { get; private set; }
     public int Miss { get; private set; }
-
     public int CurrentCombo { get; private set; }
-
     public int MaxCombo { get; private set; }
-
     public int Total => playable?.Count ?? 0;
 
-    // Check the actual scored pitches, including any keyboard range filtering.
+    /// <summary>Checks the pitches remaining after any keyboard range filtering.</summary>
     public bool IsC4Only
     {
         get
         {
-            if (Total == 0) return false;
+            if (Total == 0)
+            {
+                return false;
+            }
+
             for (int i = 0; i < Total; i++)
-                if (playable[i].noteNumber != 60) return false;
+            {
+                if (playable[i].noteNumber != 60)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
     }
 
     public int TotalJudged => Perfect + Great + Good + Miss;
 
-    private double WeightedTotal =>
-        Perfect * (watching ? 100d : perfectWeight) + Great * greatWeight +
-        Good * goodWeight + Miss * missWeight;
-
+    /// <summary>Excludes future notes from the live percentage. Results use the entire chart.</summary>
     public double LiveAccuracy => TotalJudged == 0 ? 0 : WeightedTotal / TotalJudged;
     public double Accuracy => Total == 0 ? 0 : WeightedTotal / Total;
+    public int Score => (int)Math.Round(Accuracy * 10000, MidpointRounding.AwayFromZero);
 
-    public int Score => (int)Math.Round(
-        Accuracy * 10000,
-        MidpointRounding.AwayFromZero
-    );
+    public string Rank
+    {
+        get
+        {
+            if (Accuracy >= rankS)
+            {
+                return "S";
+            }
 
-    public string Rank => Accuracy >= rankS ? "S" : Accuracy >= rankA ? "A" :
-        Accuracy >= rankB ? "B" : Accuracy >= rankC ? "C" : "D";
+            if (Accuracy >= rankA)
+            {
+                return "A";
+            }
+
+            if (Accuracy >= rankB)
+            {
+                return "B";
+            }
+
+            if (Accuracy >= rankC)
+            {
+                return "C";
+            }
+
+            return "D";
+        }
+    }
 
     private IReadOnlyList<MidiSongReader.MidiNoteData> playable;
-    private bool watching;
+    private bool isWatching;
     private readonly HashSet<int> hits = new();
     private int firstPending;
+
+    private double WeightedTotal =>
+        Perfect * (isWatching ? 100d : perfectWeight) + Great * greatWeight +
+        Good * goodWeight + Miss * missWeight;
 
     private void Start()
     {
@@ -82,9 +117,10 @@ public class RhythmJudge : MonoBehaviour
             return;
         }
 
-        watching = SongSelection.IsWatching;
+        isWatching = SongSelection.IsWatching;
 
-        if (watching || (midiInput && midiInput.IsConnected))
+        // PC play scores only mapped keys. MIDI and Watch use the full chart.
+        if (isWatching || (midiInput && midiInput.IsConnected))
         {
             playable = midiReader.Notes;
         }
@@ -92,10 +128,16 @@ public class RhythmJudge : MonoBehaviour
         {
             var keyboardNotes = new List<MidiSongReader.MidiNoteData>();
 
-            if (PCInput && PCInput.isActiveAndEnabled)
+            if (pcInput && pcInput.isActiveAndEnabled)
+            {
                 foreach (var note in midiReader.Notes)
-                    if (PCInput.CanPlay(note.noteNumber))
+                {
+                    if (pcInput.CanPlay(note.noteNumber))
+                    {
                         keyboardNotes.Add(note);
+                    }
+                }
+            }
 
             playable = keyboardNotes;
         }
@@ -104,12 +146,84 @@ public class RhythmJudge : MonoBehaviour
     private void Update()
     {
         if (songClock.IsPlaying)
+        {
             Advance(songClock.SongTime);
+        }
+    }
+
+    /// <summary>Matches a press to the nearest unjudged note of the same pitch within the timing window.</summary>
+    public void JudgeNote(int midiNote)
+    {
+        if (isWatching || !isActiveAndEnabled || !songClock.IsPlaying)
+        {
+            return;
+        }
+
+        double now = songClock.SongTime;
+
+        ExpireNotes(now);
+
+        // Examine only the timing window. Multiple notes can share the same pitch.
+        int closestIndex = -1;
+        double bestDifference = double.PositiveInfinity;
+
+        for (int i = firstPending; i < Total; i++)
+        {
+            var note = playable[i];
+
+            if (note.startTime > now + goodWindow)
+            {
+                break;
+            }
+
+            if (note.noteNumber != midiNote || hits.Contains(i))
+            {
+                continue;
+            }
+
+            double difference = Math.Abs(now - note.startTime);
+
+            if (difference >= bestDifference)
+            {
+                continue;
+            }
+
+            bestDifference = difference;
+            closestIndex = i;
+        }
+
+        if (closestIndex < 0)
+        {
+            return;
+        }
+
+        hits.Add(closestIndex);
+
+        if (bestDifference <= perfectWindow)
+        {
+            Perfect++;
+        }
+        else if (bestDifference <= greatWindow)
+        {
+            Great++;
+        }
+        else
+        {
+            Good++;
+        }
+
+        AddCombo();
+    }
+
+    /// <summary>Resolves remaining notes as misses in Play or perfect hits in Watch.</summary>
+    public void Finish()
+    {
+        Advance(double.PositiveInfinity);
     }
 
     private void Advance(double now)
     {
-        if (!watching)
+        if (!isWatching)
         {
             ExpireNotes(now);
             return;
@@ -124,52 +238,6 @@ public class RhythmJudge : MonoBehaviour
         }
     }
 
-    public void JudgeNote(int midiNote)
-    {
-        if (watching || !isActiveAndEnabled || !songClock.IsPlaying)
-            return;
-
-        double now = songClock.SongTime;
-
-        ExpireNotes(now);
-
-        int closest = -1;
-        double best = double.PositiveInfinity;
-
-        for (int i = firstPending; i < Total; i++)
-        {
-            var note = playable[i];
-
-            if (note.startTime > now + goodWindow)
-                break;
-
-            if (note.noteNumber != midiNote || hits.Contains(i))
-                continue;
-
-            double difference = Math.Abs(now - note.startTime);
-
-            if (difference >= best)
-                continue;
-
-            best = difference;
-            closest = i;
-        }
-
-        if (closest < 0)
-            return;
-
-        hits.Add(closest);
-
-        if (best <= perfectWindow)
-            Perfect++;
-        else if (best <= greatWindow)
-            Great++;
-        else
-            Good++;
-
-        AddCombo();
-    }
-
     private void AddCombo()
     {
         CurrentCombo++;
@@ -182,15 +250,12 @@ public class RhythmJudge : MonoBehaviour
                now > playable[firstPending].startTime + goodWindow)
         {
             if (hits.Remove(firstPending++))
+            {
                 continue;
+            }
 
             Miss++;
             CurrentCombo = 0;
         }
-    }
-
-    public void Finish()
-    {
-        Advance(double.PositiveInfinity);
     }
 }

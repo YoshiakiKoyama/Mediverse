@@ -1,185 +1,45 @@
-using System.Linq;
 using UnityEngine;
 
 namespace Just5Store.Modules.PianoGame
 {
-    public class Piano : MonoBehaviour
+    /// <summary>Maps MIDI pitches to the keyboard's ordered sprite keys.</summary>
+    public sealed class Piano : MonoBehaviour
     {
-        [Header("References")]
+        [Header("Keyboard")]
         [SerializeField] private PianoKey[] pianoKeys;
-        [SerializeField] private PianoAmbient pianoAmbient;
 
-        [Header("Materials")]
-        [SerializeField] private Material whiteKeyMaterial;
-        [SerializeField] private Material blackKeyMaterial;
-        [SerializeField] private Material activeKeyMaterial;
+        public const int StartMidiNote = 21;
+        public const int EndMidiNote = 108;
 
-        [Header("Settings")]
-        [SerializeField] private int startMidiNote = 21;
+        public bool HasMidiNote(int midiNote) =>
+            midiNote >= StartMidiNote && midiNote <= EndMidiNote &&
+            pianoKeys != null && midiNote - StartMidiNote < pianoKeys.Length;
 
-        public int StartMidiNote => startMidiNote;
-        public int EndMidiNote => startMidiNote + pianoKeys.Length - 1;
-        public int KeyCount => pianoKeys != null ? pianoKeys.Length : 0;
+        public PianoKey GetKeyByMidi(int midiNote) =>
+            HasMidiNote(midiNote) ? pianoKeys[midiNote - StartMidiNote] : null;
 
-        private void Awake()
-        {
-            if (TryGetComponent(out Piano2D layout))
-                foreach (var key in pianoKeys)
-                    if (key != null) key.PressedColor = layout.PressedColor;
+        public void Press(int midiNote) => GetKeyByMidi(midiNote)?.Press();
 
-            Initialize();
-        }
+        public void Release(int midiNote) => GetKeyByMidi(midiNote)?.Release();
 
+        internal static bool IsSharpByMidi(int midiNote) => midiNote % 12 is 1 or 3 or 6 or 8 or 10;
+
+#if UNITY_EDITOR
+        /// <summary>Rebuilds the serialized mapping after editing the keyboard layout.</summary>
         [ContextMenu("Collect Piano Keys")]
-        public void CollectPianoKeys()
+        internal void CollectPianoKeys()
         {
-            pianoKeys = GetComponentsInChildren<PianoKey>(true)
-                .OrderBy(key => key.transform.position.x)
-                .ToArray();
+            var keys = GetComponentsInChildren<PianoKey>(true);
+            if (keys.Length != EndMidiNote - StartMidiNote + 1)
+            {
+                Debug.LogWarning("Expected 88 keys. Existing mapping kept.", this);
+                return;
+            }
 
-#if UNITY_EDITOR
-            UnityEditor.EditorUtility.SetDirty(this);
+            UnityEditor.Undo.RecordObject(this, "Collect Piano Keys");
+            System.Array.Sort(keys, (a, b) => a.transform.localPosition.x.CompareTo(b.transform.localPosition.x));
+            pianoKeys = keys;
+        }
 #endif
-        }
-
-        [ContextMenu("Setup Keys")]
-        public void SetupKeys()
-        {
-            if (pianoKeys == null || pianoKeys.Length == 0)
-                return;
-
-            for (int i = 0; i < pianoKeys.Length; i++)
-            {
-                PianoKey key = pianoKeys[i];
-
-                if (key == null)
-                    continue;
-
-                bool isSharp = IsSharpByMidi(startMidiNote + i);
-                Material idleMaterial = isSharp ? blackKeyMaterial : whiteKeyMaterial;
-
-                key.Setup(key.transform, idleMaterial, activeKeyMaterial);
-            }
-
-#if UNITY_EDITOR
-            UnityEditor.EditorUtility.SetDirty(this);
-#endif
-        }
-
-        [ContextMenu("Initialize Piano")]
-        public void Initialize()
-        {
-            if (pianoKeys == null || pianoKeys.Length == 0)
-                return;
-
-            for (int i = 0; i < pianoKeys.Length; i++)
-            {
-                PianoKey key = pianoKeys[i];
-
-                if (key == null)
-                    continue;
-
-                bool isSharp = IsSharpByMidi(startMidiNote + i);
-                Material idleMaterial = isSharp ? blackKeyMaterial : whiteKeyMaterial;
-
-                key.Initialize();
-                key.SetIdleMaterial(idleMaterial);
-                key.SetPressedMaterial(activeKeyMaterial);
-                key.Release();
-            }
-        }
-
-        public bool HasMidiNote(int midiNote)
-        {
-            return midiNote >= StartMidiNote && midiNote <= EndMidiNote;
-        }
-
-        public PianoKey GetKeyByMidi(int midiNote)
-        {
-            int keyIndex = midiNote - startMidiNote;
-
-            if (IsKeyIndexInvalid(keyIndex))
-                return null;
-
-            return pianoKeys[keyIndex];
-        }
-
-        public void Press(int midiNote)
-        {
-            int keyIndex = midiNote - startMidiNote;
-            PressKeyByIndex(keyIndex);
-        }
-
-        public void Release(int midiNote)
-        {
-            int keyIndex = midiNote - startMidiNote;
-            ReleaseKeyByIndex(keyIndex);
-        }
-
-        public void PressKeyByIndex(int keyIndex)
-        {
-            if (IsKeyIndexInvalid(keyIndex))
-                return;
-
-            PianoKey key = pianoKeys[keyIndex];
-            if (key == null)
-                return;
-
-            key.Press();
-
-            if (pianoAmbient != null && activeKeyMaterial != null)
-            {
-                pianoAmbient.Spawn(key.transform.position.x, activeKeyMaterial.color, keyIndex);
-            }
-        }
-
-        public void ReleaseKeyByIndex(int keyIndex)
-        {
-            if (IsKeyIndexInvalid(keyIndex))
-                return;
-
-            PianoKey key = pianoKeys[keyIndex];
-            if (key == null)
-                return;
-
-            key.Release();
-
-            if (pianoAmbient != null)
-            {
-                pianoAmbient.Hide(keyIndex);
-            }
-        }
-
-        public void ReleaseAll()
-        {
-            if (pianoKeys == null)
-                return;
-
-            for (int i = 0; i < pianoKeys.Length; i++)
-            {
-                ReleaseKeyByIndex(i);
-            }
-        }
-
-        public void ResetAllKeys()
-        {
-            ReleaseAll();
-        }
-
-        private bool IsKeyIndexInvalid(int keyIndex)
-        {
-            return pianoKeys == null || keyIndex < 0 || keyIndex >= pianoKeys.Length;
-        }
-
-        internal static bool IsSharpByMidi(int midiNote)
-        {
-            int noteIndex = midiNote % 12;
-
-            return noteIndex == 1 ||
-                   noteIndex == 3 ||
-                   noteIndex == 6 ||
-                   noteIndex == 8 ||
-                   noteIndex == 10;
-        }
     }
 }

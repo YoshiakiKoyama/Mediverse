@@ -133,3 +133,4 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 2c8d8802e29bf36499833f62c5053f41, type: 3}
   - {fileID: 8300000, guid: b7277a6ca4aa7484c8d9fe56f00ded50, type: 3}
   - {fileID: 8300000, guid: 7661063f707ce414ebb79ac66518f824, type: 3}
+  songEndDelay: 2

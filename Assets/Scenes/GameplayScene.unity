@@ -119,6 +119,143 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &21839061
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 21839062}
+  - component: {fileID: 21839063}
+  - component: {fileID: 21839064}
+  m_Layer: 5
+  m_Name: LiveAccuracyText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &21839062
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 21839061}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2113831791}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -40, y: -108}
+  m_SizeDelta: {x: 184, y: 48}
+  m_Pivot: {x: 1, y: 1}
+--- !u!222 &21839063
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 21839061}
+  m_CullTransparentMesh: 1
+--- !u!114 &21839064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 21839061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 0.00%
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4293778277
+  m_fontColor: {r: 0.39607844, g: 0.85882354, b: 0.92941177, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 30
+  m_fontSizeBase: 30
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 21
+  m_fontSizeMax: 30
+  m_fontStyle: 1
+  m_HorizontalAlignment: 4
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 1
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &38360929
 GameObject:
   m_ObjectHideFlags: 0
@@ -223,11 +360,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 0e98a97815d761747a923785311e338e, type: 3}
 --- !u!1 &40015375
 GameObject:
@@ -466,11 +598,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: b7277a6ca4aa7484c8d9fe56f00ded50, type: 3}
 --- !u!1 &83562853
 GameObject:
@@ -576,11 +703,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 64a1653570622894cb43b1ada31f3e31, type: 3}
 --- !u!1 &114288139
 GameObject:
@@ -686,11 +808,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 0624ba92ec53f874c85a60c7b630c498, type: 3}
 --- !u!1 &129101233
 GameObject:
@@ -796,11 +913,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: c24784bbd27abff4a9950095755448b8, type: 3}
 --- !u!1 &136064479
 GameObject:
@@ -906,11 +1018,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: f35d6aa278bb7c14888a83a417e9825d, type: 3}
 --- !u!1 &142389323
 GameObject:
@@ -1016,11 +1123,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 89412485a8a636f4880dd19a98732313, type: 3}
 --- !u!1 &155492261
 GameObject:
@@ -1247,11 +1349,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 4263fdcfc78067644bea8be9842c556d, type: 3}
 --- !u!1 &179064375
 GameObject:
@@ -1432,11 +1529,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 0eb11582a2d280245a24162f25f16449, type: 3}
 --- !u!1 &206318215
 GameObject:
@@ -1542,11 +1634,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 9f168b016ffbeb8499a43ff5fa99b52d, type: 3}
 --- !u!1 &231318188
 GameObject:
@@ -1789,11 +1876,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 5bb918c969bb6a84290edfc2bc91fe87, type: 3}
 --- !u!1 &299683219
 GameObject:
@@ -1899,11 +1981,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 680c03d23895d9945b98b67c906c52b3, type: 3}
 --- !u!1 &309384779
 GameObject:
@@ -2008,143 +2085,6 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 4
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 1
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &21839061
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 21839062}
-  - component: {fileID: 21839063}
-  - component: {fileID: 21839064}
-  m_Layer: 5
-  m_Name: LiveAccuracyText
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &21839062
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 21839061}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2113831791}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -108}
-  m_SizeDelta: {x: 184, y: 48}
-  m_Pivot: {x: 1, y: 1}
---- !u!222 &21839063
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 21839061}
-  m_CullTransparentMesh: 1
---- !u!114 &21839064
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 21839061}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: '0.00%'
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4293778277
-  m_fontColor: {r: 0.39607844, g: 0.85882354, b: 0.92941177, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: -1183493901
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 21
-  m_fontSizeMax: 30
-  m_fontStyle: 1
-  m_HorizontalAlignment: 4
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -2453,11 +2393,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 3f552ba8837c27e4ea3f0d5d9fa7a028, type: 3}
 --- !u!1 &384095109
 GameObject:
@@ -2563,11 +2498,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 0a266a205050ecc419fb2bbe33e631f1, type: 3}
 --- !u!1 &404727206
 GameObject:
@@ -2673,11 +2603,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 68f55a5762832c64aa7c27f903a63ccf, type: 3}
 --- !u!1 &411771151
 GameObject:
@@ -2783,11 +2708,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 8ea1edbab4507f84e8115d973159e746, type: 3}
 --- !u!1 &417154586
 GameObject:
@@ -2827,7 +2747,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.006, g: 0.012, b: 0.026, a: 1}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -3043,11 +2963,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 541fd6e3dc91ca044863fe9c04df5e1a, type: 3}
 --- !u!1 &419568276
 GameObject:
@@ -3153,11 +3068,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: b9ad8cade838f314bb4e2b12348d017e, type: 3}
 --- !u!1 &447885046
 GameObject:
@@ -3263,11 +3173,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: ca1b99824fd65b04dbb1128118163548, type: 3}
 --- !u!1 &463306280
 GameObject:
@@ -3373,11 +3278,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 0afd6460e2cda024cb027b0db4a77dc3, type: 3}
 --- !u!1 &478346176
 GameObject:
@@ -3620,11 +3520,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 938dd2f2653e51d43bc416abb7ffc279, type: 3}
 --- !u!1 &528219587
 GameObject:
@@ -3730,12 +3625,94 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: dbfa39cdc4104eb4ea142e9e86cc9ddf, type: 3}
+--- !u!1 &528280147
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 528280148}
+  - component: {fileID: 528280151}
+  - component: {fileID: 528280150}
+  - component: {fileID: 528280149}
+  m_Layer: 5
+  m_Name: Song Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &528280148
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528280147}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1370930453}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &528280149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528280147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
+  m_AspectMode: 4
+  m_AspectRatio: 1.3333334
+--- !u!114 &528280150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528280147}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 0}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+--- !u!222 &528280151
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528280147}
+  m_CullTransparentMesh: 1
 --- !u!1 &550550440
 GameObject:
   m_ObjectHideFlags: 0
@@ -3888,11 +3865,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 9069064198170034e9723093eec57b03, type: 3}
 --- !u!1 &555835874
 GameObject:
@@ -3998,11 +3970,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: bf2486f2580a0b343b15a63f0231fdc5, type: 3}
 --- !u!1 &589252577
 GameObject:
@@ -4108,11 +4075,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: c2ccb96e5f752944896b76ea5fe54edd, type: 3}
 --- !u!1 &618851626
 GameObject:
@@ -4218,11 +4180,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 08b510cfdfeb81e47a1d51e8e5dedbd2, type: 3}
 --- !u!1 &619752090
 GameObject:
@@ -4328,11 +4285,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 859deda6e775a9740837bf3044ce306b, type: 3}
 --- !u!1 &629296881
 GameObject:
@@ -4438,11 +4390,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: f1ce6e2f87650684cbece277c986062d, type: 3}
 --- !u!1 &665683997
 GameObject:
@@ -4822,11 +4769,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: cfc5c0e8043f69f43b2d8ed62140385b, type: 3}
 --- !u!1 &750629010
 GameObject:
@@ -4932,11 +4874,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 4b7973f2262e1124a8dd35cfa6650857, type: 3}
 --- !u!1 &780029951
 GameObject:
@@ -5238,12 +5175,82 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: fe5243a726765454ca9e525aa3e67f92, type: 3}
+--- !u!1 &809702687
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 809702688}
+  - component: {fileID: 809702690}
+  - component: {fileID: 809702689}
+  m_Layer: 5
+  m_Name: Black Overlay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &809702688
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809702687}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1370930453}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &809702689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809702687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.85}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &809702690
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809702687}
+  m_CullTransparentMesh: 1
 --- !u!1 &818842483
 GameObject:
   m_ObjectHideFlags: 0
@@ -5485,11 +5492,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 272bf622ee9d29b42a26a9a264815d97, type: 3}
 --- !u!1 &819529064
 GameObject:
@@ -5595,11 +5597,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: bccf6e2572f8bd5489d4b47ea870033d, type: 3}
 --- !u!1 &820022504
 GameObject:
@@ -5705,11 +5702,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: c8b889c20eec02a4ea6603f5928fad46, type: 3}
 --- !u!1 &822050705
 GameObject:
@@ -5815,11 +5807,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: ed90b2f3f5ec5f84282d6d42ebc4adf4, type: 3}
 --- !u!1 &827375991
 GameObject:
@@ -5925,11 +5912,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 5eb0c5bf3b89b884193465b01340efb7, type: 3}
 --- !u!1 &829568278
 GameObject:
@@ -6168,11 +6150,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: a90ce2fd5731cd14aa459168e82fd461, type: 3}
 --- !u!1 &839153680
 GameObject:
@@ -6278,11 +6255,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 824e93dd14bb7f649a1957bf8ffbfbd3, type: 3}
 --- !u!1 &850110087
 GameObject:
@@ -6388,11 +6360,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: dfeb601628f190f4996b2b2ae379fb68, type: 3}
 --- !u!1 &864563065
 GameObject:
@@ -6498,11 +6465,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 1ed2ddb6c98acfc4b9046a567d60aa91, type: 3}
 --- !u!1 &866738493
 GameObject:
@@ -6745,11 +6707,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: a0ada61146b7b8b4bb7241bbd2591318, type: 3}
 --- !u!1 &876730136
 GameObject:
@@ -7072,11 +7029,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 4fa5b66e987fbb4499dd6b0d637700c9, type: 3}
 --- !u!1 &888108830
 GameObject:
@@ -7319,11 +7271,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 24858c302b4388e4d8d15c277ee925b9, type: 3}
 --- !u!1 &942944826
 GameObject:
@@ -7429,11 +7376,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 4b97f1ae57023a44f893fcde6f6096bc, type: 3}
 --- !u!1 &957225900
 GameObject:
@@ -7461,7 +7403,7 @@ Transform:
   m_GameObject: {fileID: 957225900}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.035, z: 0}
   m_LocalScale: {x: 52, y: 0.07, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7514,7 +7456,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7630,11 +7572,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: a3f7147ff1250a440bbd6aa9b6fd624a, type: 3}
 --- !u!1 &1003113316
 GameObject:
@@ -7952,11 +7889,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 981e468df4472ac40adece82ba559bcb, type: 3}
 --- !u!1 &1057028880
 GameObject:
@@ -8199,11 +8131,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 81db3687aaac2b940bdc977c79c4426e, type: 3}
 --- !u!1 &1090639225
 GameObject:
@@ -8403,11 +8330,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: df8459e1855fb5b4a8613de6cc04dcc7, type: 3}
 --- !u!1 &1124560527
 GameObject:
@@ -8439,11 +8361,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 7661063f707ce414ebb79ac66518f824, type: 3}
 --- !u!212 &1124560529
 SpriteRenderer:
@@ -8623,11 +8540,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: ee1478e94e4dcea48938dbbdc972d58c, type: 3}
 --- !u!1 &1168724138
 GameObject:
@@ -8733,11 +8645,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 2c8d8802e29bf36499833f62c5053f41, type: 3}
 --- !u!1 &1176331825
 GameObject:
@@ -8980,11 +8887,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 6527125bc76535847a6958b3750e8640, type: 3}
 --- !u!1 &1195011693
 GameObject:
@@ -9090,11 +8992,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 4ff0023e3d0a2c54d8e53af2089f0bc8, type: 3}
 --- !u!1 &1203943003
 GameObject:
@@ -9337,11 +9234,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 7910630589fc0264fb237f42067b9c92, type: 3}
 --- !u!1 &1221672742
 GameObject:
@@ -9447,11 +9339,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 6956ad7d636d05e4d900bdaf9d8a7366, type: 3}
 --- !u!1 &1238864574
 GameObject:
@@ -9557,11 +9444,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 49bce4f79b3fe46439c791faa6c95afb, type: 3}
 --- !u!1 &1250157866
 GameObject:
@@ -9746,7 +9628,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RhythmJudge
   midiReader: {fileID: 2002001647}
   songClock: {fileID: 155492263}
-  PCInput: {fileID: 550550441}
+  pcInput: {fileID: 550550441}
   midiInput: {fileID: 1756712535}
   perfectWindow: 0.05
   greatWindow: 0.1
@@ -10000,11 +9882,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: ab76e12c5d64a894681394f1d0a65e2d, type: 3}
 --- !u!1 &1299799740
 GameObject:
@@ -10110,11 +9987,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 77a829f510e28a5438a39cf9d2e2ca4a, type: 3}
 --- !u!1 &1300531137
 GameObject:
@@ -10296,11 +10168,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 96eef85595f13ff4690651d085c462b5, type: 3}
 --- !u!1 &1332903276
 GameObject:
@@ -10406,11 +10273,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 57e502578226cac4c85f3f7440325039, type: 3}
 --- !u!1 &1337219829
 GameObject:
@@ -10728,12 +10590,69 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 98b56670f210b34429423780ad1d3b52, type: 3}
+--- !u!1 &1370930451
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1370930453}
+  - component: {fileID: 1370930452}
+  m_Layer: 5
+  m_Name: Song Background
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!223 &1370930452
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370930451}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 1
+  m_Camera: {fileID: 417154588}
+  m_PlaneDistance: 20
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: -10
+  m_TargetDisplay: 0
+--- !u!224 &1370930453
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370930451}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 528280148}
+  - {fileID: 809702688}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
 --- !u!1 &1391316871
 GameObject:
   m_ObjectHideFlags: 0
@@ -10838,11 +10757,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 843200152884dc54589a10735209e7ae, type: 3}
 --- !u!1 &1400949099
 GameObject:
@@ -10948,11 +10862,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 45bc118a00d4a3a4587cf8715c6dc8a5, type: 3}
 --- !u!1 &1409422960
 GameObject:
@@ -11195,11 +11104,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: d1b780e47bbec174ea2c0264a2ad47e2, type: 3}
 --- !u!1 &1420006310
 GameObject:
@@ -11305,11 +11209,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 18da12734d5877e4ca20e91dfc8eda59, type: 3}
 --- !u!1 &1429336905
 GameObject:
@@ -11415,11 +11314,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 7247f7762f0954d4c916d19e55b71410, type: 3}
 --- !u!1 &1438032827
 GameObject:
@@ -11525,11 +11419,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 741519c62d7a4664f9c745353aa20dd7, type: 3}
 --- !u!1 &1485617643
 GameObject:
@@ -11685,11 +11574,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 45e78f42ee8976145aed03a817466b0f, type: 3}
 --- !u!1 &1530306017
 GameObject:
@@ -11724,10 +11608,10 @@ MonoBehaviour:
   songClock: {fileID: 155492263}
   autoPlayer: {fileID: 2077674262}
   pianoAudio: {fileID: 1698913025}
-  resultsDelay: 2
-  judge: {fileID: 1257002627}
+  rhythmJudge: {fileID: 1257002627}
   midiInput: {fileID: 1756712535}
-  ui: {fileID: 1614986111}
+  gameplayUI: {fileID: 1614986111}
+  resultsDelay: 2
 --- !u!4 &1530306019
 Transform:
   m_ObjectHideFlags: 0
@@ -11847,11 +11731,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 0e6db928981de93459bd6d298b96b163, type: 3}
 --- !u!1 &1551619212
 GameObject:
@@ -11957,11 +11836,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: c070a5b737d599d46b65180e3e2b31ad, type: 3}
 --- !u!1 &1562789097
 GameObject:
@@ -12204,11 +12078,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: f9eb99a3255310644b8e5a7637c3a7ba, type: 3}
 --- !u!1 &1614986106
 GameObject:
@@ -12328,22 +12197,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8335fcde170d1fd4ab00092d123c773a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameplayUI
+  backgroundDim: 0.85
+  backgroundImage: {fileID: 528280150}
+  backgroundOverlay: {fileID: 809702689}
   gameplayPanel: {fileID: 2113831790}
   pausePanel: {fileID: 880419401}
   resultsPanel: {fileID: 1300531137}
-  gameplayTitle: {fileID: 1732298650}
-  gameplayMode: {fileID: 309384782}
+  gameplayTitleText: {fileID: 1732298650}
+  gameplayModeText: {fileID: 309384782}
   liveAccuracyText: {fileID: 21839064}
-  songTitle: {fileID: 1267859157}
-  modeText: {fileID: 876730139}
-  score: {fileID: 1409422962}
-  rank: {fileID: 337511072}
-  accuracy: {fileID: 2145425564}
-  maxCombo: {fileID: 1646771954}
-  perfect: {fileID: 231318190}
-  great: {fileID: 1980479584}
-  good: {fileID: 2111570144}
-  miss: {fileID: 1562789099}
+  resultsTitleText: {fileID: 1267859157}
+  resultsModeText: {fileID: 876730139}
+  scoreText: {fileID: 1409422962}
+  rankText: {fileID: 337511072}
+  accuracyText: {fileID: 2145425564}
+  maxComboText: {fileID: 1646771954}
+  perfectText: {fileID: 231318190}
+  greatText: {fileID: 1980479584}
+  goodText: {fileID: 2111570144}
+  missText: {fileID: 1562789099}
 --- !u!1 &1626211511
 GameObject:
   m_ObjectHideFlags: 0
@@ -12448,11 +12320,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 48b961e16833fb24ba8ac5691ecdce52, type: 3}
 --- !u!1 &1635955805
 GameObject:
@@ -12558,11 +12425,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 1de1b9919a009604a9b365f67f2bd953, type: 3}
 --- !u!1 &1646771952
 GameObject:
@@ -12805,11 +12667,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 367e4a9b2701f7c4da949cd913ac5172, type: 3}
 --- !u!1 &1691035648
 GameObject:
@@ -12915,11 +12772,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: e1acd1db1fc103a48b3a8ece7a76604b, type: 3}
 --- !u!114 &1698913021
 MonoBehaviour:
@@ -13022,11 +12874,6 @@ MonoBehaviour:
   - {fileID: 1168724141}
   - {fileID: 43219900}
   - {fileID: 1124560528}
-  pianoAmbient: {fileID: 0}
-  whiteKeyMaterial: {fileID: 0}
-  blackKeyMaterial: {fileID: 0}
-  activeKeyMaterial: {fileID: 0}
-  startMidiNote: 21
 --- !u!4 &1698913023
 Transform:
   m_ObjectHideFlags: 0
@@ -13143,95 +12990,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.Piano2D
   hitLine: {fileID: 957225902}
-  samples:
-  - {fileID: 8300000, guid: 6956ad7d636d05e4d900bdaf9d8a7366, type: 3}
-  - {fileID: 8300000, guid: 0afd6460e2cda024cb027b0db4a77dc3, type: 3}
-  - {fileID: 8300000, guid: 45e78f42ee8976145aed03a817466b0f, type: 3}
-  - {fileID: 8300000, guid: 45bc118a00d4a3a4587cf8715c6dc8a5, type: 3}
-  - {fileID: 8300000, guid: df8459e1855fb5b4a8613de6cc04dcc7, type: 3}
-  - {fileID: 8300000, guid: 8ea1edbab4507f84e8115d973159e746, type: 3}
-  - {fileID: 8300000, guid: b9ad8cade838f314bb4e2b12348d017e, type: 3}
-  - {fileID: 8300000, guid: a0ada61146b7b8b4bb7241bbd2591318, type: 3}
-  - {fileID: 8300000, guid: c2ccb96e5f752944896b76ea5fe54edd, type: 3}
-  - {fileID: 8300000, guid: 6527125bc76535847a6958b3750e8640, type: 3}
-  - {fileID: 8300000, guid: 81db3687aaac2b940bdc977c79c4426e, type: 3}
-  - {fileID: 8300000, guid: 48b961e16833fb24ba8ac5691ecdce52, type: 3}
-  - {fileID: 8300000, guid: 68f55a5762832c64aa7c27f903a63ccf, type: 3}
-  - {fileID: 8300000, guid: 706ab0b3176ccb54ba2a665d67b6cb42, type: 3}
-  - {fileID: 8300000, guid: 0e6db928981de93459bd6d298b96b163, type: 3}
-  - {fileID: 8300000, guid: 0e780bdf2cb7b2248aa08b417d141a33, type: 3}
-  - {fileID: 8300000, guid: 4fa5b66e987fbb4499dd6b0d637700c9, type: 3}
-  - {fileID: 8300000, guid: f1ce6e2f87650684cbece277c986062d, type: 3}
-  - {fileID: 8300000, guid: f9eb99a3255310644b8e5a7637c3a7ba, type: 3}
-  - {fileID: 8300000, guid: ed90b2f3f5ec5f84282d6d42ebc4adf4, type: 3}
-  - {fileID: 8300000, guid: ab76e12c5d64a894681394f1d0a65e2d, type: 3}
-  - {fileID: 8300000, guid: 6250379a149e27c43acae272cd8148d1, type: 3}
-  - {fileID: 8300000, guid: dfeb601628f190f4996b2b2ae379fb68, type: 3}
-  - {fileID: 8300000, guid: 0eb11582a2d280245a24162f25f16449, type: 3}
-  - {fileID: 8300000, guid: 1cb27704058d6f54aa7c5b50a24da19b, type: 3}
-  - {fileID: 8300000, guid: f963135d55e513f44bc583bc82264479, type: 3}
-  - {fileID: 8300000, guid: 6196d42ff0455c146b7beb7a63254f90, type: 3}
-  - {fileID: 8300000, guid: af3d06ce81856ae4f9fd68190b186e49, type: 3}
-  - {fileID: 8300000, guid: 4ff0023e3d0a2c54d8e53af2089f0bc8, type: 3}
-  - {fileID: 8300000, guid: ca1b99824fd65b04dbb1128118163548, type: 3}
-  - {fileID: 8300000, guid: 77a829f510e28a5438a39cf9d2e2ca4a, type: 3}
-  - {fileID: 8300000, guid: 08b510cfdfeb81e47a1d51e8e5dedbd2, type: 3}
-  - {fileID: 8300000, guid: 367e4a9b2701f7c4da949cd913ac5172, type: 3}
-  - {fileID: 8300000, guid: d1b780e47bbec174ea2c0264a2ad47e2, type: 3}
-  - {fileID: 8300000, guid: f35d6aa278bb7c14888a83a417e9825d, type: 3}
-  - {fileID: 8300000, guid: 541fd6e3dc91ca044863fe9c04df5e1a, type: 3}
-  - {fileID: 8300000, guid: ee1478e94e4dcea48938dbbdc972d58c, type: 3}
-  - {fileID: 8300000, guid: 64a1653570622894cb43b1ada31f3e31, type: 3}
-  - {fileID: 8300000, guid: a3f7147ff1250a440bbd6aa9b6fd624a, type: 3}
-  - {fileID: 8300000, guid: 57e502578226cac4c85f3f7440325039, type: 3}
-  - {fileID: 8300000, guid: dbfa39cdc4104eb4ea142e9e86cc9ddf, type: 3}
-  - {fileID: 8300000, guid: 272bf622ee9d29b42a26a9a264815d97, type: 3}
-  - {fileID: 8300000, guid: 49bce4f79b3fe46439c791faa6c95afb, type: 3}
-  - {fileID: 8300000, guid: 24858c302b4388e4d8d15c277ee925b9, type: 3}
-  - {fileID: 8300000, guid: a90ce2fd5731cd14aa459168e82fd461, type: 3}
-  - {fileID: 8300000, guid: 0624ba92ec53f874c85a60c7b630c498, type: 3}
-  - {fileID: 8300000, guid: cfc5c0e8043f69f43b2d8ed62140385b, type: 3}
-  - {fileID: 8300000, guid: 98b56670f210b34429423780ad1d3b52, type: 3}
-  - {fileID: 8300000, guid: 5eb0c5bf3b89b884193465b01340efb7, type: 3}
-  - {fileID: 8300000, guid: bf2486f2580a0b343b15a63f0231fdc5, type: 3}
-  - {fileID: 8300000, guid: 938dd2f2653e51d43bc416abb7ffc279, type: 3}
-  - {fileID: 8300000, guid: 741519c62d7a4664f9c745353aa20dd7, type: 3}
-  - {fileID: 8300000, guid: 7910630589fc0264fb237f42067b9c92, type: 3}
-  - {fileID: 8300000, guid: 843200152884dc54589a10735209e7ae, type: 3}
-  - {fileID: 8300000, guid: 0e98a97815d761747a923785311e338e, type: 3}
-  - {fileID: 8300000, guid: 59256b0e2d360ac42bd6f0aa8e058465, type: 3}
-  - {fileID: 8300000, guid: 4263fdcfc78067644bea8be9842c556d, type: 3}
-  - {fileID: 8300000, guid: 1009a907becd5c44ca57898efe0138f8, type: 3}
-  - {fileID: 8300000, guid: 262075780c37b4b4cb5fd4f54b8461ed, type: 3}
-  - {fileID: 8300000, guid: 96eef85595f13ff4690651d085c462b5, type: 3}
-  - {fileID: 8300000, guid: 9f168b016ffbeb8499a43ff5fa99b52d, type: 3}
-  - {fileID: 8300000, guid: 5e2a191e2bf02cd4ba0098a61a57131e, type: 3}
-  - {fileID: 8300000, guid: e1acd1db1fc103a48b3a8ece7a76604b, type: 3}
-  - {fileID: 8300000, guid: 4b7973f2262e1124a8dd35cfa6650857, type: 3}
-  - {fileID: 8300000, guid: 1ed2ddb6c98acfc4b9046a567d60aa91, type: 3}
-  - {fileID: 8300000, guid: 5bb918c969bb6a84290edfc2bc91fe87, type: 3}
-  - {fileID: 8300000, guid: 18da12734d5877e4ca20e91dfc8eda59, type: 3}
-  - {fileID: 8300000, guid: 9069064198170034e9723093eec57b03, type: 3}
-  - {fileID: 8300000, guid: fe5243a726765454ca9e525aa3e67f92, type: 3}
-  - {fileID: 8300000, guid: 7247f7762f0954d4c916d19e55b71410, type: 3}
-  - {fileID: 8300000, guid: 1de1b9919a009604a9b365f67f2bd953, type: 3}
-  - {fileID: 8300000, guid: 71b4879c8261fbd44a1a158422cc8228, type: 3}
-  - {fileID: 8300000, guid: 3f552ba8837c27e4ea3f0d5d9fa7a028, type: 3}
-  - {fileID: 8300000, guid: c8b889c20eec02a4ea6603f5928fad46, type: 3}
-  - {fileID: 8300000, guid: 4b97f1ae57023a44f893fcde6f6096bc, type: 3}
-  - {fileID: 8300000, guid: 89412485a8a636f4880dd19a98732313, type: 3}
-  - {fileID: 8300000, guid: f468d30060eecbe41b254f6398500ef7, type: 3}
-  - {fileID: 8300000, guid: c24784bbd27abff4a9950095755448b8, type: 3}
-  - {fileID: 8300000, guid: 0a266a205050ecc419fb2bbe33e631f1, type: 3}
-  - {fileID: 8300000, guid: 680c03d23895d9945b98b67c906c52b3, type: 3}
-  - {fileID: 8300000, guid: bccf6e2572f8bd5489d4b47ea870033d, type: 3}
-  - {fileID: 8300000, guid: 824e93dd14bb7f649a1957bf8ffbfbd3, type: 3}
-  - {fileID: 8300000, guid: 981e468df4472ac40adece82ba559bcb, type: 3}
-  - {fileID: 8300000, guid: 859deda6e775a9740837bf3044ce306b, type: 3}
-  - {fileID: 8300000, guid: c070a5b737d599d46b65180e3e2b31ad, type: 3}
-  - {fileID: 8300000, guid: 2c8d8802e29bf36499833f62c5053f41, type: 3}
-  - {fileID: 8300000, guid: b7277a6ca4aa7484c8d9fe56f00ded50, type: 3}
-  - {fileID: 8300000, guid: 7661063f707ce414ebb79ac66518f824, type: 3}
   pressedColor: {r: 0.2, g: 0.85, b: 1, a: 1}
 --- !u!82 &1698913025
 AudioSource:
@@ -13434,11 +13192,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 59256b0e2d360ac42bd6f0aa8e058465, type: 3}
 --- !u!1 &1732298648
 GameObject:
@@ -13681,11 +13434,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 1009a907becd5c44ca57898efe0138f8, type: 3}
 --- !u!1 &1756712534
 GameObject:
@@ -14084,11 +13832,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 1cb27704058d6f54aa7c5b50a24da19b, type: 3}
 --- !u!1 &1824350164
 GameObject:
@@ -14194,11 +13937,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 706ab0b3176ccb54ba2a665d67b6cb42, type: 3}
 --- !u!1 &1874448580
 GameObject:
@@ -14337,11 +14075,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 262075780c37b4b4cb5fd4f54b8461ed, type: 3}
 --- !u!1 &1886266900
 GameObject:
@@ -14584,11 +14317,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 6196d42ff0455c146b7beb7a63254f90, type: 3}
 --- !u!1 &1935745741
 GameObject:
@@ -14694,11 +14422,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 6250379a149e27c43acae272cd8148d1, type: 3}
 --- !u!1 &1942127393
 GameObject:
@@ -14837,11 +14560,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: af3d06ce81856ae4f9fd68190b186e49, type: 3}
 --- !u!1 &1972344985
 GameObject:
@@ -15279,7 +14997,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f26c25be8f5e96d4b9d44ed74ba5c1ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MidiSongReader
-  midiFile: {fileID: 4900000, guid: 0859398e8c913be49a138f48df378171, type: 3}
 --- !u!4 &2002001648
 Transform:
   m_ObjectHideFlags: 0
@@ -15670,11 +15387,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 71b4879c8261fbd44a1a158422cc8228, type: 3}
 --- !u!1 &2026322326
 GameObject:
@@ -15780,11 +15492,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: f963135d55e513f44bc583bc82264479, type: 3}
 --- !u!1 &2077674261
 GameObject:
@@ -15818,7 +15525,7 @@ MonoBehaviour:
   piano: {fileID: 1698913021}
   midiReader: {fileID: 2002001647}
   songClock: {fileID: 155492263}
-  autoplay: 1
+  shouldAutoplay: 1
 --- !u!4 &2077674263
 Transform:
   m_ObjectHideFlags: 0
@@ -16287,11 +15994,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 5e2a191e2bf02cd4ba0098a61a57131e, type: 3}
 --- !u!1 &2134592106
 GameObject:
@@ -16397,11 +16099,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: f468d30060eecbe41b254f6398500ef7, type: 3}
 --- !u!1 &2140201785
 GameObject:
@@ -16507,11 +16204,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f9d565ed7c7c4fa50f08d7edac877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Just5Store.Modules.PianoGame.PianoKey
-  targetRenderer: {fileID: 0}
-  visualRoot: {fileID: 0}
-  idleMaterial: {fileID: 0}
-  pressedMaterial: {fileID: 0}
-  pressDepth: 0
   pianoSound: {fileID: 8300000, guid: 0e780bdf2cb7b2248aa08b417d141a33, type: 3}
 --- !u!1 &2145425562
 GameObject:
@@ -16662,3 +16354,4 @@ SceneRoots:
   - {fileID: 1337219830}
   - {fileID: 1614986107}
   - {fileID: 1698913023}
+  - {fileID: 1370930453}

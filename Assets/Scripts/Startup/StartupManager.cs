@@ -1,45 +1,67 @@
-using UnityEngine;
-using UnityEngine.SceneManagement;
+using System;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
+using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
+/// <summary>Fades the logo while the main menu loads and remembers early skip requests.</summary>
 public class StartupManager : MonoBehaviour
 {
-    public CanvasGroup logo;
+    [Header("Intro UI")]
+    [FormerlySerializedAs("logo")]
+    [SerializeField] private CanvasGroup logoCanvasGroup;
+
+    [Header("Timing (seconds)")]
+    [FormerlySerializedAs("fadeIn")]
+    [SerializeField, Min(0)] private float fadeInSeconds = 0.48f;
+    [Tooltip("Time to show the logo at full opacity while the menu loads.")]
+    [FormerlySerializedAs("hold")]
+    [SerializeField, Min(0)] private float holdSeconds = 0.65f;
+    [FormerlySerializedAs("fadeOut")]
+    [SerializeField, Min(0)] private float fadeOutSeconds = 0.32f;
+
+    private bool shouldSkip;
+    private IDisposable skipListener;
+
+    private void OnEnable()
+    {
+        skipListener = InputSystem.onAnyButtonPress.Call(control =>
+        {
+            if (control.device is Keyboard || control.device is Mouse)
+            {
+                shouldSkip = true;
+            }
+        });
+    }
 
     private IEnumerator Start()
     {
-        logo.alpha = 0f;
+        logoCanvasGroup.alpha = 0;
+        var menu = SceneManager.LoadSceneAsync("MainMenuScene");
+        menu.allowSceneActivation = false;
 
-        // Fade in
-        yield return FadeLogo(0f, 1f, 1f);
-
-        // Display logo
-        yield return new WaitForSeconds(2f);
-
-        // Fade out
-        yield return FadeLogo(1f, 0f, 1f);
-
-        // Open main menu
-        SceneManager.LoadScene("MainMenuScene");
-    }
-
-    IEnumerator FadeLogo(float start, float end, float duration)
-    {
-        float elapsed = 0f;
-
-        while (elapsed < duration)
+        // A scene held for activation reports 0.9 when ready.
+        float elapsed = 0;
+        while (menu.progress < 0.9f || (!shouldSkip && elapsed < fadeInSeconds + holdSeconds))
         {
-            elapsed += Time.deltaTime;
-
-            logo.alpha = Mathf.Lerp(
-                start,
-                end,
-                elapsed / duration
-            );
-
+            elapsed += Time.unscaledDeltaTime;
+            logoCanvasGroup.alpha = fadeInSeconds > 0 ? Mathf.SmoothStep(0, 1, elapsed / fadeInSeconds) : 1;
             yield return null;
         }
 
-        logo.alpha = end;
+        float startAlpha = logoCanvasGroup.alpha;
+        float duration = shouldSkip ? Mathf.Min(fadeOutSeconds, 0.1f) : fadeOutSeconds;
+        for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+        {
+            logoCanvasGroup.alpha = Mathf.SmoothStep(startAlpha, 0, t / duration);
+            yield return null;
+        }
+
+        logoCanvasGroup.alpha = 0;
+        menu.allowSceneActivation = true;
     }
+
+    private void OnDisable() => skipListener?.Dispose();
 }
