@@ -21,15 +21,22 @@ public static class SongRecordManager
         public List<Performance> performances = new();
     }
 
+    private static readonly Dictionary<(string player, string song), IReadOnlyList<Performance>> cache = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Reset() => cache.Clear();
+
     private const int Limit = 10;
-    private const string RecordFolder = "SaveData/SongRecords";
+
 
     /// <summary>Returns the best performances first, or an empty list if no records are available.</summary>
     public static IReadOnlyList<Performance> Load(SongData song)
     {
         try
         {
-            return Read(FilePath(song)).performances;
+            string player = ProfileManager.Active.LocalPlayerId;
+            if (cache.TryGetValue((player, song.Id), out var records)) return records;
+            return cache[(player, song.Id)] = Read(FilePath(player, song)).performances.AsReadOnly();
         }
         catch (Exception ex)
         {
@@ -40,10 +47,14 @@ public static class SongRecordManager
 
     /// <summary>Saves a completed performance if it qualifies for the song's top ten.</summary>
     public static void Submit(SongData song, double accuracy, string rank)
+        => Submit(ProfileManager.Active.LocalPlayerId, song, accuracy, rank);
+
+    internal static void Submit(string player, SongData song, double accuracy, string rank)
     {
         try
         {
-            string path = FilePath(song);
+            string path = FilePath(player, song);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             var data = Read(path);
             var entries = data.performances;
             if (entries.Count == Limit && accuracy <= entries[Limit - 1].accuracy)
@@ -69,10 +80,7 @@ public static class SongRecordManager
             {
                 File.Move(temporary, path);
             }
-#if UNITY_EDITOR
-            // Show the updated JSON in the Project window immediately.
-            UnityEditor.AssetDatabase.ImportAsset($"Assets/{RecordFolder}/{Path.GetFileName(path)}");
-#endif
+            cache[(player, song.Id)] = entries.AsReadOnly();
         }
         catch (Exception ex)
         {
@@ -80,11 +88,11 @@ public static class SongRecordManager
         }
     }
 
-    private static string FilePath(SongData song)
+    private static string FilePath(string player, SongData song)
     {
-        string directory = Path.Combine(Application.dataPath, RecordFolder);
-        Directory.CreateDirectory(directory);
-        return Path.Combine(directory, song.Id + ".json");
+        if (song.Id.Length != 64 || !Array.TrueForAll(song.Id.ToCharArray(), Uri.IsHexDigit))
+            throw new InvalidDataException("Invalid song ID.");
+        return Path.Combine(ProfileManager.Records(player), song.Id + ".json");
     }
 
     private static SongRecords Read(string path)

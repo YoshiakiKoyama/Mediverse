@@ -35,7 +35,6 @@ public sealed class SongSelectUI : MonoBehaviour
     [SerializeField] private TMP_Text bestAccuracyText;
 
     [SerializeField] private TMP_Text artistText;
-    [SerializeField] private TMP_Text arrangerText;
     [SerializeField] private TMP_Text genreText;
     [SerializeField] private TMP_Text difficultyText;
     [SerializeField] private TMP_Text bpmText;
@@ -66,7 +65,7 @@ public sealed class SongSelectUI : MonoBehaviour
     /// <summary>Restores the empty selection prompt and clears visible records.</summary>
     public void ClearSelection()
     {
-        artistText.text = arrangerText.text = genreText.text = difficultyText.text = bpmText.text = Empty;
+        artistText.text = genreText.text = difficultyText.text = bpmText.text = Empty;
         difficultyText.color = durationText.color;
         songTitleText.text = "Select a song";
         durationText.text = totalNotesText.text = Empty;
@@ -79,7 +78,6 @@ public sealed class SongSelectUI : MonoBehaviour
     {
         static string Optional(string value) => string.IsNullOrWhiteSpace(value) ? Empty : value;
         artistText.text = Optional(song.Metadata.artist);
-        arrangerText.text = Optional(song.Metadata.arranger);
         genreText.text = Optional(song.Metadata.genre);
         difficultyText.text = song.Difficulty.ToString();
         difficultyText.color = DifficultyColor(song.Difficulty);

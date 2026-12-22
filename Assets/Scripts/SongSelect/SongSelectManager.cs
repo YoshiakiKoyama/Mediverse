@@ -34,10 +34,21 @@ public class SongSelectManager : MonoBehaviour
         difficultyFilter.onValueChanged.AddListener(_ => Filter());
         sortOrder.onValueChanged.AddListener(_ => Sort());
         SongLibrary.Refreshed += BuildList;
+        ProfileManager.ActiveChanged += RefreshPlayerRecords;
         BuildList();
     }
 
-    private void OnDestroy() => SongLibrary.Refreshed -= BuildList;
+    private void OnDestroy()
+    {
+        SongLibrary.Refreshed -= BuildList;
+        ProfileManager.ActiveChanged -= RefreshPlayerRecords;
+    }
+
+    private void RefreshPlayerRecords()
+    {
+        if (sortOrder.value == 4) Sort();
+        if (selectedRow) songSelectUI.ShowSong(selectedRow.Song, selectedRow.Records);
+    }
 
     private void BuildList()
     {
@@ -123,7 +134,7 @@ public class SongSelectManager : MonoBehaviour
         {
             var data = row.Song.Metadata;
             bool level = difficultyFilter.value == 0 || difficultyFilter.value == (int)row.Song.Difficulty + 1;
-            bool match = Matches(data.title) || Matches(data.artist) || Matches(data.arranger) || Matches(data.genre);
+            bool match = Matches(data.title) || Matches(data.artist) || Matches(data.genre);
             row.gameObject.SetActive(level && match);
         }
 

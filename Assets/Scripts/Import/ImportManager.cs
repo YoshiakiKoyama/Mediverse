@@ -104,7 +104,7 @@ public sealed class ImportManager : MonoBehaviour
         try
         {
             // Check again in case a folder was added while the form was open.
-            SongLibrary.Refresh();
+            SongLibrary.CheckExternalChanges();
             RejectDuplicate(draft.Id);
             var metadata = importUI.ReadMetadata(seconds, imageFile);
             SaveSong(metadata);
@@ -281,7 +281,7 @@ public sealed class ImportManager : MonoBehaviour
             name = "Song " + name.TrimEnd('~');
         }
 
-        string path = Path.Combine(SongLibrary.RootPath, name.Trim());
+        string path = Path.Combine(SongLibrary.ImportedRoot, name.Trim());
         string candidate = path;
         for (int suffix = 2; Directory.Exists(candidate) || File.Exists(candidate); suffix++)
         {
@@ -293,10 +293,10 @@ public sealed class ImportManager : MonoBehaviour
 
     private void SaveSong(SongMetadata metadata)
     {
-        Directory.CreateDirectory(SongLibrary.RootPath);
+        Directory.CreateDirectory(SongLibrary.ImportedRoot);
         string destination = AvailableFolder(metadata.title);
         // Stage on the same volume, outside the library. Directory.Move never replaces a song.
-        string staging = Path.Combine(Path.GetDirectoryName(SongLibrary.RootPath), ".import-" + Guid.NewGuid().ToString("N"));
+        string staging = Path.Combine(Path.GetDirectoryName(SongLibrary.ImportedRoot), ".import-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(staging);
         string ownedFolder = staging;
         try
@@ -310,14 +310,7 @@ public sealed class ImportManager : MonoBehaviour
             File.WriteAllText(Path.Combine(staging, "info.json"), JsonUtility.ToJson(metadata, true));
             Directory.Move(staging, destination);
             ownedFolder = destination;
-            SongLibrary.Refresh();
-            var loaded = SongLibrary.Find(draft.Id);
-            // Unity and Windows can return different separators for the same directory.
-            if (loaded == null || !string.Equals(Path.GetFullPath(loaded.FolderPath),
-                Path.GetFullPath(destination), StringComparison.OrdinalIgnoreCase))
-            {
-                throw new IOException("The library could not verify the imported song.");
-            }
+            SongLibrary.RegisterImport(destination, draft, metadata);
         }
         catch
         {
@@ -330,10 +323,6 @@ public sealed class ImportManager : MonoBehaviour
             }
 
             Directory.Delete(ownedFolder);
-            if (ownedFolder == destination)
-            {
-                SongLibrary.Refresh();
-            }
 
             throw;
         }

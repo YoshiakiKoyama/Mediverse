@@ -16,8 +16,40 @@ public sealed class SongData
     public string BackgroundPath { get; }
     public double Duration { get; }
     public double Bpm { get; }
-    public IReadOnlyList<Note> Notes { get; }
-    public int NoteCount => Notes.Count;
+    private IReadOnlyList<Note> notes;
+    internal bool NotesUnavailable => notes != null && notes.Count == 0;
+    public int NoteCount { get; }
+    public IReadOnlyList<Note> Notes => notes ??= LoadNotes();
+
+    private IReadOnlyList<Note> LoadNotes()
+    {
+        try
+        {
+            var bytes = File.ReadAllBytes(MidiPath);
+            if (CalculateId(bytes) != Id)
+                throw new InvalidDataException("Chart changed. Refresh the library.");
+            return MidiSongReader.ReadSong(bytes).notes;
+        }
+        catch (Exception ex)
+        {
+            UnityEngine.Debug.LogWarning($"Cannot play {MidiPath}: {ex.Message}");
+            return Array.Empty<Note>();
+        }
+    }
+
+    internal SongData(SongIndex.Entry entry, SongMetadata metadata, string midiPath,
+        string backgroundPath, SongData cached)
+    {
+        Id = entry.id;
+        Metadata = metadata;
+        MidiPath = midiPath;
+        BackgroundPath = backgroundPath;
+        Duration = entry.duration;
+        Bpm = entry.bpm;
+        NoteCount = entry.count;
+        notes = cached?.notes;
+        ValidatePreview(metadata);
+    }
 
     internal SongData(string id, SongMetadata metadata, string midiPath, string backgroundPath,
         byte[] bytes, SongData cached)
@@ -32,13 +64,20 @@ public sealed class SongData
         {
             Duration = cached.Duration;
             Bpm = cached.Bpm;
-            Notes = cached.Notes;
+            notes = cached.notes;
+            NoteCount = cached.NoteCount;
         }
         else
         {
-            (Duration, Bpm, Notes) = MidiSongReader.ReadSong(bytes);
+            (Duration, Bpm, notes) = MidiSongReader.ReadSong(bytes);
+            NoteCount = notes.Count;
         }
 
+        ValidatePreview(metadata);
+    }
+
+    private void ValidatePreview(SongMetadata metadata)
+    {
         if (!(metadata.previewTime >= 0 && metadata.previewTime < Duration))
         {
             metadata.previewTime = 0;

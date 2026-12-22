@@ -28,6 +28,7 @@ public sealed class GameplayManager : MonoBehaviour
     public GameplayState State { get; private set; } = GameplayState.Preparing;
     public bool IsPlaying => State == GameplayState.Playing;
 
+    private string playerAtStart;
     private bool wasAudioPaused;
     private int lastJudgedCount;
 
@@ -47,6 +48,7 @@ public sealed class GameplayManager : MonoBehaviour
             return;
         }
 
+        if (Mode == GameplayMode.Play) playerAtStart = ProfileManager.BeginPlay();
         gameplayUI.Initialize(midiReader.LoadedSong, Mode);
         State = GameplayState.Playing;
         gameplayUI.ShowGameplay();
@@ -144,6 +146,7 @@ public sealed class GameplayManager : MonoBehaviour
         }
 
         State = GameplayState.Results;
+        midiInput.enabled = false;
         rhythmJudge.Finish();
         if (lastJudgedCount != rhythmJudge.TotalJudged)
         {
@@ -155,7 +158,7 @@ public sealed class GameplayManager : MonoBehaviour
         // Only completed Play runs qualify. The single-pitch C4 demo is excluded.
         if (Mode == GameplayMode.Play && rhythmJudge.Total > 0 && !rhythmJudge.IsC4Only)
         {
-            SongRecordManager.Submit(midiReader.LoadedSong, rhythmJudge.Accuracy, rhythmJudge.Rank);
+            SongRecordManager.Submit(playerAtStart, midiReader.LoadedSong, rhythmJudge.Accuracy, rhythmJudge.Rank);
         }
     }
 

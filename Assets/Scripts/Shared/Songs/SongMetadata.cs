@@ -18,7 +18,6 @@ public sealed class SongMetadata
     public int version = 1;
     public string title = "";
     public string artist = "";
-    public string arranger = "";
     public string difficulty = nameof(SongDifficulty.Normal);
     public string genre = "";
     public double previewTime;

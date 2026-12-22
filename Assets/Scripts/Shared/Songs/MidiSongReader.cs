@@ -44,8 +44,13 @@ public class MidiSongReader : MonoBehaviour
             return;
         }
 
-        SongDuration = LoadedSong.Duration;
         Notes = LoadedSong.Notes;
+        if (Notes.Count == 0)
+        {
+            LoadedSong = null;
+            return;
+        }
+        SongDuration = LoadedSong.Duration;
     }
 
     /// <summary>Uses the opening BPM for display and the complete tempo map for timing.</summary>

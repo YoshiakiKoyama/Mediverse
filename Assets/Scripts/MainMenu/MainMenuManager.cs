@@ -18,6 +18,8 @@ public class MainMenuManager : MonoBehaviour
 
     private IEnumerator Start()
     {
+        var profileMenu = menuCanvasGroup.gameObject.AddComponent<ProfileMenuUI>();
+        profileMenu.Initialize();
         for (float t = 0; t < fadeInSeconds; t += Time.unscaledDeltaTime)
         {
             menuCanvasGroup.alpha = Mathf.SmoothStep(0, 1, t / fadeInSeconds);

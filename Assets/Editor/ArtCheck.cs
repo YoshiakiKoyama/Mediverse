@@ -86,7 +86,12 @@ case 2:
 case 4:
 if(scene!="SongSelectScene"||Time.timeSinceLevelLoad<.5f)return;
 Check(!tex,"texture released");
-var song=SongLibrary.Songs.First(x=>(x.BackgroundPath!=null)==(step!=4));
+var song=SongLibrary.Songs.First(x=>x.BackgroundPath!=null);
+if(step==4){
+    // Test missing artwork without shipping a separate test song.
+    song=(SongData)System.Activator.CreateInstance(typeof(SongData),BindingFlags.Instance|BindingFlags.NonPublic,
+        null,new object[]{song.Id,song.Metadata,song.MidiPath,null,null,song},null);
+}
 SongSelection.Select(song,step==2?GameplayMode.Watch:GameplayMode.Play);
 SceneManager.LoadSceneAsync("GameplayScene");break;
 case 1:

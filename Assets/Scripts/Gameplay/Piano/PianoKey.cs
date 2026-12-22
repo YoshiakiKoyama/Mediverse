@@ -25,14 +25,16 @@ namespace Just5Store.Modules.PianoGame
             audioSource = GetComponentInParent<AudioSource>();
         }
 
-        public void Press()
+        public void Press() => Press(true);
+
+        public void Press(bool playSample)
         {
             if (manualHeld) return;
 
             manualHeld = true;
             keySprite.color = PressedColor;
             // Autoplay already scheduled the sample for an overlapping press.
-            if (!autoHeld && audioSource && pianoSound)
+            if (playSample && !autoHeld && audioSource && pianoSound)
             {
                 audioSource.PlayOneShot(pianoSound, SettingsManager.PianoVolume);
             }

@@ -17,7 +17,8 @@ public sealed class MenuMusicManager : MonoBehaviour
     public static MenuMusicManager Instance { get; private set; }
     public SongData CurrentSong => isPlaying ? currentSong : null;
     public bool IsPaused { get; private set; }
-    public bool CanGoBack => history.Count > 0;
+    public bool CanGoBack => isPlaying;
+    private double previousDeadline = -1;
     public double Duration => isPlaying ? duration : 0;
     public double Elapsed => isPlaying ? Math.Clamp(Position, 0, duration) : 0;
 
@@ -101,6 +102,7 @@ public sealed class MenuMusicManager : MonoBehaviour
     /// <summary>Cancels menu playback and any pending preview or shuffle restart.</summary>
     public void Stop()
     {
+        previousDeadline = -1;
         isPlaying = false;
         isPreviewing = false;
         IsPaused = false;
@@ -134,11 +136,16 @@ public sealed class MenuMusicManager : MonoBehaviour
         }
     }
 
-    /// <summary>Plays the most recent history entry without adding a new one.</summary>
+    /// <summary>Restart immediately, or go back on a second press within half a second.</summary>
     public void Previous()
     {
-        if (!CanGoBack)
+        if (!isPlaying) return;
+
+        double now = Time.unscaledTimeAsDouble;
+        if (now > previousDeadline || history.Count == 0)
         {
+            StartSong(currentSong, remember: false);
+            previousDeadline = now + 0.5;
             return;
         }
 
@@ -246,6 +253,11 @@ public sealed class MenuMusicManager : MonoBehaviour
 
     private void StartSong(SongData song, bool remember, bool preview = false)
     {
+        if (song.Notes.Count == 0)
+        {
+            playlist.Remove(song);
+            return;
+        }
         // Keep a maximum of 100 history entries.
         if (remember && currentSong != null && currentSong != song)
         {

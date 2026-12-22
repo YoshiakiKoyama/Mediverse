@@ -12,9 +12,12 @@ public class MidiKeyboardInput : MonoBehaviour
     [SerializeField] private RhythmJudge rhythmJudge;
     [SerializeField] private GameplayManager gameplay;
 
-    public bool IsConnected => device != null;
+    public bool IsConnected => device != null || microphone.Active;
+    private readonly PianoMicrophone microphone = new();
+    private readonly bool[] sounding = new bool[109];
 
     private MidiIn device;
+    private bool resumeMicrophone;
     private bool isPaused;
     private readonly HashSet<int> held = new();
     private readonly HashSet<int> releasedDuringPause = new();
@@ -27,26 +30,23 @@ public class MidiKeyboardInput : MonoBehaviour
             return;
         }
 
+        string choice = PlayerPrefs.GetString("MidiPort", null);
+        bool automatic = !PlayerPrefs.HasKey("MidiPort");
+        if (!automatic && string.IsNullOrEmpty(choice)) return;
+        if (choice == PianoMicrophone.Preference)
+        {
+            microphone.Start();
+            return;
+        }
+
         try
         {
             device = MidiIn.Create();
             if (device.IsInvalid || !device.IsOk || device.PortCount == 0)
-            {
-                Disconnect();
-                return;
-            }
+                throw new InvalidOperationException("No MIDI input");
 
-            int port = 0;
-            if (PlayerPrefs.HasKey("MidiPort"))
-            {
-                string selected = PlayerPrefs.GetString("MidiPort");
-                port = PortNames(device).IndexOf(selected);
-                if (port < 0)
-                {
-                    Disconnect();
-                    return;
-                }
-            }
+            int port = automatic ? 0 : PortNames(device).IndexOf(choice);
+            if (port < 0) throw new InvalidOperationException("Selected MIDI input is offline.");
 
             device.MessageReceived = OnMessage;
             device.OpenPort(port);
@@ -58,7 +58,8 @@ public class MidiKeyboardInput : MonoBehaviour
         catch (Exception ex)
         {
             Disconnect();
-            Debug.LogWarning("MIDI keyboard unavailable: " + ex.Message, this);
+            if (automatic) microphone.Start();
+            else Debug.LogWarning("MIDI keyboard unavailable: " + ex.Message, this);
         }
     }
 
@@ -66,6 +67,24 @@ public class MidiKeyboardInput : MonoBehaviour
     {
         if (!gameplay.IsPlaying || gameplay.Mode == GameplayMode.Watch)
         {
+            return;
+        }
+
+        if (microphone.Active)
+        {
+            microphone.Read();
+            for (int key = Piano.StartMidiNote; key <= Piano.EndMidiNote; key++)
+            {
+                bool pressed = microphone.IsHeld(key);
+                if (pressed == sounding[key] || !piano.HasMidiNote(key)) continue;
+                sounding[key] = pressed;
+                if (pressed)
+                {
+                    piano.GetKeyByMidi(key).Press(playSample: false);
+                    rhythmJudge.JudgeNote(key);
+                }
+                else piano.Release(key);
+            }
             return;
         }
 
@@ -98,6 +117,15 @@ public class MidiKeyboardInput : MonoBehaviour
         }
     }
 
+    private void ReleaseMicrophoneNotes()
+    {
+        for (int key = Piano.StartMidiNote; key <= Piano.EndMidiNote; key++)
+        {
+            if (sounding[key] && piano) piano.Release(key);
+            sounding[key] = false;
+        }
+    }
+
     private void OnDisable() => Disconnect();
 
     /// <summary>Returns device names in port order and distinguishes duplicate names.</summary>
@@ -123,6 +151,18 @@ public class MidiKeyboardInput : MonoBehaviour
     /// <summary>Buffers key releases during pause so keys do not remain held after resuming.</summary>
     public void SetPaused(bool value)
     {
+        if (value && microphone.Active)
+        {
+            ReleaseMicrophoneNotes();
+            microphone.Stop();
+            resumeMicrophone = true;
+        }
+        else if (!value && resumeMicrophone)
+        {
+            resumeMicrophone = false;
+            microphone.Start();
+        }
+
         lock (inputEvents)
         {
             isPaused = value;
@@ -178,6 +218,9 @@ public class MidiKeyboardInput : MonoBehaviour
 
     private void Disconnect()
     {
+        ReleaseMicrophoneNotes();
+        microphone.Stop();
+        resumeMicrophone = false;
         device?.Dispose();
         device = null;
         lock (inputEvents)

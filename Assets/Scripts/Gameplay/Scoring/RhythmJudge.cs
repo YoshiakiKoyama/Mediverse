@@ -119,7 +119,7 @@ public class RhythmJudge : MonoBehaviour
 
         isWatching = SongSelection.IsWatching;
 
-        // PC play scores only mapped keys. MIDI and Watch use the full chart.
+        // PC play scores only mapped keys. MIDI, microphone and Watch use the full chart.
         if (isWatching || (midiInput && midiInput.IsConnected))
         {
             playable = midiReader.Notes;

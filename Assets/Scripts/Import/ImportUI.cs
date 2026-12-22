@@ -11,7 +11,6 @@ public sealed class ImportUI : MonoBehaviour
     [SerializeField] private TMP_Text midiFileText;
     [SerializeField] private TMP_InputField titleInputField;
     [SerializeField] private TMP_InputField artistInputField;
-    [SerializeField] private TMP_InputField arrangerInputField;
     [SerializeField] private TMP_Dropdown difficultyDropdown;
     [SerializeField] private TMP_InputField genreInputField;
 
@@ -48,7 +47,6 @@ public sealed class ImportUI : MonoBehaviour
         midiFileText.text = "Select MIDI File";
         titleInputField.text = "";
         artistInputField.text = "";
-        arrangerInputField.text = "";
         genreInputField.text = "";
         difficultyDropdown.value = (int)SongDifficulty.Normal;
         previewTimeInputField.text = "0";
@@ -101,7 +99,6 @@ public sealed class ImportUI : MonoBehaviour
         {
             title = Title,
             artist = artistInputField.text.Trim(),
-            arranger = arrangerInputField.text.Trim(),
             genre = genreInputField.text.Trim(),
             difficulty = ((SongDifficulty)difficultyDropdown.value).ToString(),
             previewTime = previewTime,

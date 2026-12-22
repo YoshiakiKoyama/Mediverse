@@ -8,7 +8,10 @@ public static class SongLibrary
 {
     private static Dictionary<string, SongData> byId = new();
 
-    public static string RootPath => Path.Combine(Application.dataPath, "Songs");
+    private static SongIndex index;
+    private static long importedStamp;
+    private static long ImportStamp => Directory.Exists(ImportedRoot) ? Directory.GetLastWriteTimeUtc(ImportedRoot).Ticks : 0;
+    public static string ImportedRoot => Path.Combine(Application.persistentDataPath, "Songs");
     public static IReadOnlyList<SongData> Songs { get; private set; } = Array.Empty<SongData>();
     public static event Action Refreshed;
 
@@ -17,6 +20,8 @@ public static class SongLibrary
     {
         Refreshed = null;
         byId.Clear();
+        index = null;
+        importedStamp = 0;
         Songs = Array.Empty<SongData>();
     }
 
@@ -28,31 +33,50 @@ public static class SongLibrary
     /// <summary>Rescans disk and publishes a complete, sorted snapshot to the menu and song list.</summary>
     public static void Refresh()
     {
-        string[] folders;
-        try
-        {
-            folders = Directory.Exists(RootPath) ? Directory.GetDirectories(RootPath) : Array.Empty<string>();
-            Array.Sort(folders, StringComparer.Ordinal);
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning($"Cannot scan {RootPath}: {ex.Message}");
-            return;
-        }
+        index ??= new SongIndex(Path.Combine(Application.persistentDataPath, "Cache", "SongLibrary.json"));
+        importedStamp = ImportStamp;
+        ScanLibrary(Path.Combine(Application.streamingAssetsPath, "Songs"), ImportedRoot);
+    }
 
+    private static void ScanLibrary(string bundled, string imported)
+    {
         var next = new Dictionary<string, SongData>();
-        foreach (string folder in folders)
-        {
-            try
-            {
-                LoadFolder(folder, next);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"Skipping song folder {folder}: {ex.Message}");
-            }
-        }
+        var folders = new HashSet<string>();
+        Scan(bundled, next, folders);
+        Scan(imported, next, folders);
+        index.Prune(folders);
+        index.Save();
+        Publish(next);
+    }
 
+    // Reconcile external additions or removals only when the directory changed.
+    internal static void CheckExternalChanges()
+    {
+        if (index == null || ImportStamp != importedStamp) Refresh();
+    }
+
+    internal static void RegisterImport(string destination, SongData draft, SongMetadata metadata)
+    {
+        string folder = Path.GetFullPath(destination);
+        var midi = new FileInfo(Path.Combine(folder, metadata.midiFile));
+        var info = new FileInfo(Path.Combine(folder, "info.json"));
+        string art = string.IsNullOrEmpty(metadata.backgroundFile) ? null :
+            Path.Combine(folder, metadata.backgroundFile);
+        if (!midi.Exists || !info.Exists || (art != null && !File.Exists(art)))
+            throw new IOException("The imported song is incomplete.");
+
+        // ImportManager wrote the exact bytes already parsed for this draft.
+        var song = new SongData(draft.Id, metadata, midi.FullName, art, null, draft);
+        var next = new Dictionary<string, SongData>(byId);
+        next.Add(song.Id, song);
+        index.Store(song, midi, info);
+        importedStamp = ImportStamp;
+        index.Save();
+        Publish(next);
+    }
+
+    private static void Publish(Dictionary<string, SongData> next)
+    {
         var sorted = new List<SongData>(next.Values);
         sorted.Sort((a, b) =>
         {
@@ -62,12 +86,51 @@ public static class SongLibrary
 
         byId = next;
         Songs = sorted.AsReadOnly();
-        Refreshed?.Invoke();
+        // A failed UI listener must not roll back a committed import.
+        var listeners = Refreshed;
+        if (listeners == null) return;
+        foreach (Action listener in listeners.GetInvocationList())
+        {
+            try { listener(); }
+            catch (Exception ex) { Debug.LogException(ex); }
+        }
+    }
+
+    private static void Scan(string root, Dictionary<string, SongData> next, HashSet<string> seen)
+    {
+        string[] folders;
+        try
+        {
+            folders = Directory.Exists(root) ? Directory.GetDirectories(root) : Array.Empty<string>();
+            Array.Sort(folders, StringComparer.Ordinal);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"Cannot scan {root}: {ex.Message}");
+            return;
+        }
+
+        foreach (string folder in folders)
+        {
+            try
+            {
+                var full = Path.GetFullPath(folder);
+                LoadFolder(full, next);
+                seen.Add(full);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"Skipping song folder {folder}: {ex.Message}");
+            }
+        }
     }
 
     private static void LoadFolder(string folder, Dictionary<string, SongData> next)
     {
-        var metadata = ReadMetadata(folder);
+        var entry = index.Find(folder);
+        var info = new FileInfo(Path.Combine(folder, "info.json"));
+        bool sameInfo = entry != null && entry.MatchesInfo(info);
+        var metadata = sameInfo ? entry.metadata : ReadMetadata(folder);
         var files = Directory.GetFiles(folder);
         Array.Sort(files, StringComparer.Ordinal);
 
@@ -84,27 +147,28 @@ public static class SongLibrary
             midi = midiFiles[0];
         }
 
-        byte[] bytes = File.ReadAllBytes(midi);
-        if (bytes.Length == 0)
-        {
-            throw new InvalidDataException("Empty MIDI file.");
-        }
-
-        string id = SongData.CalculateId(bytes);
-        if (next.ContainsKey(id))
-        {
-            Debug.LogWarning($"Skipping duplicate MIDI file: {midi}");
-            return;
-        }
-
+        var file = new FileInfo(midi);
+        bool sameMidi = entry != null && entry.MatchesMidi(file);
+        // Revalidate the original preview time when the chart duration changes.
+        if (sameInfo && !sameMidi) metadata = ReadMetadata(folder);
+        byte[] bytes = sameMidi ? null : File.ReadAllBytes(midi);
+        string id = sameMidi ? entry.id : SongData.CalculateId(bytes);
         string background = Match(Array.FindAll(files, IsImage), metadata.backgroundFile);
-        metadata.midiFile = Path.GetFileName(midi);
-        metadata.backgroundFile = background == null ? "" : Path.GetFileName(background);
-        metadata.title = string.IsNullOrWhiteSpace(metadata.title) ? Path.GetFileName(folder) : metadata.title.Trim();
-        metadata.difficulty = metadata.Difficulty.ToString();
+        if (!sameInfo || !sameMidi)
+        {
+            metadata.midiFile = file.Name;
+            metadata.title = string.IsNullOrWhiteSpace(metadata.title) ? Path.GetFileName(folder) : metadata.title.Trim();
+            metadata.difficulty = metadata.Difficulty.ToString();
+        }
 
-        var song = new SongData(id, metadata, midi, background, bytes, Find(id));
-        next.Add(id, song);
+        var cached = Find(id);
+        if (cached?.NotesUnavailable == true) cached = null;
+        var song = sameMidi
+            ? new SongData(entry, metadata, midi, background, cached)
+            : new SongData(id, metadata, midi, background, bytes, cached);
+        if (!sameInfo || !sameMidi) index.Store(song, file, info);
+        if (!next.TryAdd(id, song))
+            Debug.LogWarning($"Skipping duplicate MIDI file: {midi}");
     }
 
     private static SongMetadata ReadMetadata(string folder)

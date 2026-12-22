@@ -112,6 +112,13 @@ public class SettingsManager : MonoBehaviour
     public static bool ShowLabels => PlayerPrefs.GetInt("ShowLabels", DefaultLabels) == 1;
 
     private List<string> ports = new();
+    [SerializeField] private TMP_Dropdown detectionMode;
+    [SerializeField] private Slider sensitivity;
+    [SerializeField] private TMP_Text sensitivityText;
+    private readonly System.Text.StringBuilder chord = new();
+    private readonly PianoMicrophone microphone = new();
+    private bool pausedMenu;
+    private bool canTestMic;
     private MidiIn midiInput;
     private int lastNote = -1;
     private string selectedPort;
@@ -126,6 +133,12 @@ public class SettingsManager : MonoBehaviour
             sectionButtons[i].onClick.AddListener(() => ScrollToSection(index));
         }
 
+        midiTestText.raycastTarget = true;
+        var test = midiTestText.gameObject.AddComponent<Button>();
+        test.targetGraphic = midiTestText;
+        test.onClick.AddListener(ToggleMicrophoneTest);
+        detectionMode.ClearOptions();
+        detectionMode.AddOptions(new List<string> { "Polyphonic", "Monophonic" });
         LoadPreferences();
         BindControls();
         Refresh();
@@ -135,11 +148,23 @@ public class SettingsManager : MonoBehaviour
 
     private void Update()
     {
-        int note = Interlocked.Exchange(ref lastNote, -1);
-        if (note >= 0)
+        if (microphone.Active)
         {
-            midiTestText.text = $"{pitchNames[note % 12]}{note / 12 - 1} ({note})";
+            microphone.Read();
+            chord.Clear();
+            for (int key = 21; key <= 108; key++)
+            {
+                if (!microphone.IsHeld(key)) continue;
+                if (chord.Length > 0) chord.Append(" + ");
+                chord.Append(pitchNames[key % 12]).Append(key / 12 - 1);
+            }
+            if (chord.Length == 0) chord.Append("Click to stop");
+            else chord.Append("  ·  Stop");
+            midiTestText.SetText(chord);
+            return;
         }
+        int note = Interlocked.Exchange(ref lastNote, -1);
+        if (note >= 0) midiTestText.text = $"{pitchNames[note % 12]}{note / 12 - 1} ({note})";
     }
 
     private void OnDisable() => CloseInput();
@@ -169,6 +194,9 @@ public class SettingsManager : MonoBehaviour
         frameRateDropdown.SetValueWithoutNotify(Array.IndexOf(frameRates, Read("FrameRate", DefaultFrameRate)));
         vSyncToggle.SetIsOnWithoutNotify(Read("VSync", DefaultVSync) > 0);
         // No saved choice selects the first port. An empty string means No Device.
+        detectionMode.SetValueWithoutNotify(Read(PianoMicrophone.ModeKey, 0));
+        sensitivity.SetValueWithoutNotify(Read(PianoMicrophone.SensitivityKey, 50));
+        sensitivityText.text = sensitivity.value + "%";
         useDefaultPort = defaults || !PlayerPrefs.HasKey("MidiPort");
         selectedPort = useDefaultPort ? null : PlayerPrefs.GetString("MidiPort");
         RefreshDevices();
@@ -192,19 +220,23 @@ public class SettingsManager : MonoBehaviour
             Refresh();
             statusText.text = "Press Apply";
         });
+        detectionMode.onValueChanged.AddListener(mode => microphone.SetMode(mode == 0));
+        sensitivity.onValueChanged.AddListener(value =>
+        {
+            sensitivityText.text = value + "%";
+            microphone.SetSensitivity(value);
+        });
         refreshDevicesButton.onClick.AddListener(RefreshDevices);
         midiDeviceDropdown.onValueChanged.AddListener(index =>
         {
-            useDefaultPort = false;
-            if (index <= ports.Count)
+            useDefaultPort = index == 0;
+            selectedPort = index switch
             {
-                selectedPort = index == 0 ? "" : ports[index - 1];
-            }
-            else
-            {
-                selectedPort = offlinePort;
-            }
-
+                0 => null,
+                1 => PianoMicrophone.Preference,
+                2 => "",
+                _ => index - 3 < ports.Count ? ports[index - 3] : offlinePort
+            };
             Connect();
             Refresh();
         });
@@ -304,6 +336,8 @@ public class SettingsManager : MonoBehaviour
             PlayerPrefs.SetString("MidiPort", selectedPort);
         }
 
+        PlayerPrefs.SetInt(PianoMicrophone.ModeKey, detectionMode.value);
+        PlayerPrefs.SetInt(PianoMicrophone.SensitivityKey, (int)sensitivity.value);
         PlayerPrefs.Save();
         RestoreDisplay();
         statusText.text = "Saved";
@@ -313,7 +347,7 @@ public class SettingsManager : MonoBehaviour
     {
         CloseInput();
         ports.Clear();
-        bool failed = false;
+
         try
         {
             using var probe = MidiIn.Create();
@@ -326,19 +360,15 @@ public class SettingsManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            failed = true;
+
             Debug.LogWarning("MIDI scan failed: " + ex.Message);
         }
 
-        if (selectedPort == null && ports.Count > 0)
-        {
-            selectedPort = ports[0];
-        }
-
-        var options = new List<string> { "No Device" };
+        var options = new List<string> { "Auto (MIDI first)", "Piano microphone", "PC keyboard only" };
         options.AddRange(ports);
-        int index = ports.IndexOf(selectedPort) + 1;
-        if (index == 0 && !string.IsNullOrEmpty(selectedPort))
+        int index = useDefaultPort ? 0 : selectedPort == PianoMicrophone.Preference ? 1 :
+            string.IsNullOrEmpty(selectedPort) ? 2 : ports.IndexOf(selectedPort) + 3;
+        if (index == 2 && !string.IsNullOrEmpty(selectedPort))
         {
             offlinePort = selectedPort;
             index = options.Count;
@@ -349,10 +379,34 @@ public class SettingsManager : MonoBehaviour
         midiDeviceDropdown.AddOptions(options);
         midiDeviceDropdown.SetValueWithoutNotify(index);
         Connect();
-        if (failed)
+    }
+
+    private void OfferMicrophone()
+    {
+        canTestMic = Microphone.devices.Length > 0;
+        midiStatusText.text = canTestMic ? "Microphone" : "No microphone";
+        midiTestText.text = canTestMic ? "Click to test mic" : "Check device";
+    }
+
+    private void ToggleMicrophoneTest()
+    {
+        if (!canTestMic) return;
+        if (microphone.Active)
         {
-            midiStatusText.text = "MIDI unavailable";
+            CloseInput();
+            OfferMicrophone();
+            return;
         }
+        if (!microphone.Start(detectionMode.value == 0, sensitivity.value))
+        {
+            midiStatusText.text = "Mic unavailable";
+            return;
+        }
+        var music = MenuMusicManager.Instance;
+        pausedMenu = music && music.CurrentSong != null && !music.IsPaused;
+        if (pausedMenu) music.TogglePause();
+        midiStatusText.text = "Listening";
+        midiTestText.text = "Click to stop";
     }
 
     private void Connect()
@@ -360,16 +414,24 @@ public class SettingsManager : MonoBehaviour
         CloseInput();
         midiTestText.text = "Waiting for input";
         midiStatusText.text = "Disconnected";
-        int port = ports.IndexOf(selectedPort);
-        if (port < 0)
+        if (selectedPort == PianoMicrophone.Preference || (useDefaultPort && ports.Count == 0))
         {
+            OfferMicrophone();
             return;
         }
+        if (!useDefaultPort && string.IsNullOrEmpty(selectedPort))
+        {
+            midiStatusText.text = "PC keyboard";
+            midiTestText.text = "External input off";
+            return;
+        }
+        int port = useDefaultPort ? 0 : ports.IndexOf(selectedPort);
+        if (port < 0) return;
         try
         {
             midiInput = MidiIn.Create();
             if (midiInput.IsInvalid || !midiInput.IsOk ||
-                MidiKeyboardInput.PortNames(midiInput).IndexOf(selectedPort) != port)
+                MidiKeyboardInput.PortNames(midiInput).IndexOf(ports[port]) != port)
             {
                 throw new InvalidOperationException("Refresh the device list.");
             }
@@ -381,12 +443,13 @@ public class SettingsManager : MonoBehaviour
                 throw new InvalidOperationException(midiInput.Error);
             }
 
-            midiStatusText.text = "Connected";
+            midiStatusText.text = "MIDI connected";
         }
         catch (Exception ex)
         {
             CloseInput();
-            midiStatusText.text = "Connection failed";
+            if (useDefaultPort) OfferMicrophone();
+            else midiStatusText.text = "Connection failed";
             Debug.LogWarning("MIDI test unavailable: " + ex.Message);
         }
     }
@@ -402,6 +465,11 @@ public class SettingsManager : MonoBehaviour
 
     private void CloseInput()
     {
+        microphone.Stop();
+        canTestMic = false;
+        var music = MenuMusicManager.Instance;
+        if (pausedMenu && music && music.IsPaused) music.TogglePause();
+        pausedMenu = false;
         midiInput?.Dispose();
         midiInput = null;
         Interlocked.Exchange(ref lastNote, -1);

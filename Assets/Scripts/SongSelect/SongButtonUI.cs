@@ -16,13 +16,12 @@ public sealed class SongButtonUI : MonoBehaviour
 
     public SongData Song { get; private set; }
     public Button WatchButton => watchButton;
-    public IReadOnlyList<SongRecordManager.Performance> Records { get; private set; }
+    public IReadOnlyList<SongRecordManager.Performance> Records => SongRecordManager.Load(Song);
     public double BestAccuracy => Records.Count == 0 ? -1 : Records[0].accuracy;
 
     public void Bind(SongData song, Color color)
     {
         Song = song;
-        Records = SongRecordManager.Load(song);
         titleText.text = song.Title;
         artistText.text = string.IsNullOrWhiteSpace(song.Metadata.artist) ? "\u2014" : song.Metadata.artist;
         difficultyText.text = song.Difficulty.ToString().ToUpperInvariant();
