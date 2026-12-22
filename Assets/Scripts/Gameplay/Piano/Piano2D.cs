@@ -14,7 +14,20 @@ namespace Just5Store.Modules.PianoGame
         [Header("Appearance")]
         [SerializeField] private Color pressedColor = new Color(0.2f, 0.85f, 1f);
 
-        public Color PressedColor => pressedColor;
+        internal static readonly Color SharpColor = new Color32(151, 123, 255, 255);
+
+        private void Awake()
+        {
+            var piano = GetComponent<Piano>();
+            for (int midi = Piano.StartMidiNote; midi <= Piano.EndMidiNote; midi++)
+            {
+                var key = piano.GetKeyByMidi(midi);
+                if (key != null)
+                {
+                    key.PressedColor = Piano.IsSharpByMidi(midi) ? SharpColor : pressedColor;
+                }
+            }
+        }
 
         private void Start()
         {

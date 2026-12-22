@@ -1,3 +1,4 @@
+using Just5Store.Modules.PianoGame;
 using UnityEngine;
 
 /// <summary>Positions one pooled note sprite using its MIDI start and end times.</summary>
@@ -15,7 +16,7 @@ public sealed class FallingNote : MonoBehaviour
         width = key.lossyScale.x;
         transform.position = new Vector3(key.position.x, 0, 0);
         var sprite = GetComponent<SpriteRenderer>();
-        sprite.color = isSharp ? new Color32(151, 123, 255, 255) : new Color32(65, 203, 245, 255);
+        sprite.color = isSharp ? Piano2D.SharpColor : new Color32(65, 203, 245, 255);
         sprite.sortingOrder = isSharp ? -1 : -2;
     }
 

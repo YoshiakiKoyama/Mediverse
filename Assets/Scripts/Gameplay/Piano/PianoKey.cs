@@ -10,11 +10,11 @@ namespace Just5Store.Modules.PianoGame
         [SerializeField] private AudioClip pianoSound;
 
         public AudioClip Sample => pianoSound;
+        internal Color PressedColor { private get; set; }
 
         private SpriteRenderer keySprite;
         private AudioSource audioSource;
         private Color idleColor;
-        private Color pressedColor;
         private bool manualHeld;
         private bool autoHeld;
 
@@ -22,7 +22,6 @@ namespace Just5Store.Modules.PianoGame
         {
             keySprite = GetComponent<SpriteRenderer>();
             idleColor = keySprite.color;
-            pressedColor = GetComponentInParent<Piano2D>().PressedColor;
             audioSource = GetComponentInParent<AudioSource>();
         }
 
@@ -31,7 +30,7 @@ namespace Just5Store.Modules.PianoGame
             if (manualHeld) return;
 
             manualHeld = true;
-            keySprite.color = pressedColor;
+            keySprite.color = PressedColor;
             // Autoplay already scheduled the sample for an overlapping press.
             if (!autoHeld && audioSource && pianoSound)
             {
@@ -51,7 +50,7 @@ namespace Just5Store.Modules.PianoGame
             UpdateColor();
         }
 
-        private void UpdateColor() => keySprite.color = manualHeld || autoHeld ? pressedColor : idleColor;
+        private void UpdateColor() => keySprite.color = manualHeld || autoHeld ? PressedColor : idleColor;
 
 #if UNITY_EDITOR
         internal void AssignSample(AudioClip clip) => pianoSound = clip;

@@ -11,6 +11,16 @@ using UnityEngine.UI;
 /// <summary>Loads preferences, connects settings controls and tests the selected MIDI input.</summary>
 public class SettingsManager : MonoBehaviour
 {
+    // Match the project's initial display settings even after Apply changes them.
+    private const int DefaultLanguage = 0;
+    private const int DefaultVolume = 100;
+    private const float DefaultSpeed = 1f;
+    private const int DefaultLabels = 0;
+    private const int DefaultAccuracy = 1;
+    private const int DefaultFrameRate = -1;
+    private const int DefaultVSync = 1;
+    private const int DefaultDisplay = 2; // Borderless
+
     private static readonly int[] frameRates = { 60, 120, 144, 240, -1 };
     private static readonly string[] pitchNames = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
@@ -34,6 +44,13 @@ public class SettingsManager : MonoBehaviour
     [SerializeField] private Button backButton;
     [FormerlySerializedAs("status")]
     [SerializeField] private TMP_Text statusText;
+
+    [Header("Reset confirmation")]
+    [SerializeField] private Button resetButton;
+    [SerializeField] private CanvasGroup settingsGroup;
+    [SerializeField] private GameObject resetDialog;
+    [SerializeField] private Button confirmResetButton;
+    [SerializeField] private Button cancelResetButton;
 
     [Header("General")]
     [FormerlySerializedAs("language")]
@@ -87,18 +104,19 @@ public class SettingsManager : MonoBehaviour
     [FormerlySerializedAs("midiTest")]
     [SerializeField] private TMP_Text midiTestText;
 
-    public static float FallSpeed => Mathf.Clamp(PlayerPrefs.GetFloat("FallSpeed", 1f), 0.5f, 3f);
-    public static bool ShowAccuracy => PlayerPrefs.GetInt("ShowLiveAccuracy", 1) != 0;
-    public static float MenuMusicVolume => PlayerPrefs.GetInt("MenuMusicVolume", PlayerPrefs.GetInt("MusicVolume", 100)) / 100f;
-    public static float MusicVolume => PlayerPrefs.GetInt("MusicVolume", 100) / 100f;
-    public static float PianoVolume => PlayerPrefs.GetInt("PianoVolume", 100) / 100f;
-    public static bool ShowLabels => PlayerPrefs.GetInt("ShowLabels", 0) == 1;
+    public static float FallSpeed => Mathf.Clamp(PlayerPrefs.GetFloat("FallSpeed", DefaultSpeed), 0.5f, 3f);
+    public static bool ShowAccuracy => PlayerPrefs.GetInt("ShowLiveAccuracy", DefaultAccuracy) != 0;
+    public static float MenuMusicVolume => PlayerPrefs.GetInt("MenuMusicVolume", PlayerPrefs.GetInt("MusicVolume", DefaultVolume)) / 100f;
+    public static float MusicVolume => PlayerPrefs.GetInt("MusicVolume", DefaultVolume) / 100f;
+    public static float PianoVolume => PlayerPrefs.GetInt("PianoVolume", DefaultVolume) / 100f;
+    public static bool ShowLabels => PlayerPrefs.GetInt("ShowLabels", DefaultLabels) == 1;
 
     private List<string> ports = new();
     private MidiIn midiInput;
     private int lastNote = -1;
     private string selectedPort;
     private string offlinePort;
+    private bool useDefaultPort;
 
     private void Start()
     {
@@ -129,37 +147,55 @@ public class SettingsManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RestoreDisplay()
     {
-        QualitySettings.vSyncCount = PlayerPrefs.GetInt("VSync", QualitySettings.vSyncCount) > 0 ? 1 : 0;
-        Application.targetFrameRate = PlayerPrefs.GetInt("FrameRate", -1);
+        QualitySettings.vSyncCount = PlayerPrefs.GetInt("VSync", DefaultVSync) > 0 ? 1 : 0;
+        Application.targetFrameRate = PlayerPrefs.GetInt("FrameRate", DefaultFrameRate);
         if (!Application.isEditor && PlayerPrefs.HasKey("DisplayMode"))
         {
             Screen.fullScreenMode = displayModes[Mathf.Clamp(PlayerPrefs.GetInt("DisplayMode"), 0, 2)];
         }
     }
 
-    private void LoadPreferences()
+    private void LoadPreferences(bool defaults = false)
     {
-        languageDropdown.value = PlayerPrefs.GetInt("Language", 0);
-        displayModeDropdown.value = PlayerPrefs.GetInt("DisplayMode", Math.Max(0, Array.IndexOf(displayModes, Screen.fullScreenMode)));
-        showLabelsToggle.isOn = ShowLabels;
-        musicVolumeSlider.value = MusicVolume * 100;
-        pianoVolumeSlider.value = PianoVolume * 100;
-
-        menuMusicVolumeSlider.value = MenuMusicVolume * 100;
-        fallSpeedSlider.value = FallSpeed;
-        showLiveAccuracyToggle.isOn = ShowAccuracy;
-        frameRateDropdown.value = Array.IndexOf(frameRates, Application.targetFrameRate);
-        vSyncToggle.isOn = QualitySettings.vSyncCount > 0;
+        int Read(string key, int fallback) => defaults ? fallback : PlayerPrefs.GetInt(key, fallback);
+        languageDropdown.SetValueWithoutNotify(Read("Language", DefaultLanguage));
+        displayModeDropdown.SetValueWithoutNotify(Read("DisplayMode", DefaultDisplay));
+        showLabelsToggle.SetIsOnWithoutNotify(defaults ? DefaultLabels != 0 : ShowLabels);
+        musicVolumeSlider.SetValueWithoutNotify(defaults ? DefaultVolume : MusicVolume * 100);
+        pianoVolumeSlider.SetValueWithoutNotify(defaults ? DefaultVolume : PianoVolume * 100);
+        menuMusicVolumeSlider.SetValueWithoutNotify(defaults ? DefaultVolume : MenuMusicVolume * 100);
+        fallSpeedSlider.SetValueWithoutNotify(defaults ? DefaultSpeed : FallSpeed);
+        showLiveAccuracyToggle.SetIsOnWithoutNotify(defaults ? DefaultAccuracy != 0 : ShowAccuracy);
+        frameRateDropdown.SetValueWithoutNotify(Array.IndexOf(frameRates, Read("FrameRate", DefaultFrameRate)));
+        vSyncToggle.SetIsOnWithoutNotify(Read("VSync", DefaultVSync) > 0);
         // No saved choice selects the first port. An empty string means No Device.
-        selectedPort = PlayerPrefs.HasKey("MidiPort") ? PlayerPrefs.GetString("MidiPort") : null;
+        useDefaultPort = defaults || !PlayerPrefs.HasKey("MidiPort");
+        selectedPort = useDefaultPort ? null : PlayerPrefs.GetString("MidiPort");
         RefreshDevices();
+    }
+
+    private void ShowResetDialog(bool visible)
+    {
+        settingsGroup.interactable = !visible;
+        resetDialog.SetActive(visible);
+        (visible ? cancelResetButton : resetButton).Select();
     }
 
     private void BindControls()
     {
+        resetButton.onClick.AddListener(() => ShowResetDialog(true));
+        cancelResetButton.onClick.AddListener(() => ShowResetDialog(false));
+        confirmResetButton.onClick.AddListener(() =>
+        {
+            ShowResetDialog(false);
+            LoadPreferences(defaults: true);
+            Refresh();
+            statusText.text = "Press Apply";
+        });
         refreshDevicesButton.onClick.AddListener(RefreshDevices);
         midiDeviceDropdown.onValueChanged.AddListener(index =>
         {
+            useDefaultPort = false;
             if (index <= ports.Count)
             {
                 selectedPort = index == 0 ? "" : ports[index - 1];
@@ -259,7 +295,11 @@ public class SettingsManager : MonoBehaviour
         PlayerPrefs.SetInt("ShowLiveAccuracy", showLiveAccuracyToggle.isOn ? 1 : 0);
         PlayerPrefs.SetInt("VSync", vSyncToggle.isOn ? 1 : 0);
         PlayerPrefs.SetInt("FrameRate", frameRates[frameRateDropdown.value]);
-        if (selectedPort != null)
+        if (useDefaultPort)
+        {
+            PlayerPrefs.DeleteKey("MidiPort");
+        }
+        else if (selectedPort != null)
         {
             PlayerPrefs.SetString("MidiPort", selectedPort);
         }

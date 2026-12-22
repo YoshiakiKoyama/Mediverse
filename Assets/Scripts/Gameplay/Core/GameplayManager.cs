@@ -170,10 +170,8 @@ public sealed class GameplayManager : MonoBehaviour
         autoPlayer.StopPlayback();
         pianoAudio.Stop();
         AudioListener.pause = wasAudioPaused;
-        if (retry)
-        {
-            SongSelection.Select(midiReader.LoadedSong, Mode);
-        }
+        // Carry direct scene launches back to the library as well as retries.
+        SongSelection.Select(midiReader.LoadedSong, Mode);
 
         SceneManager.LoadSceneAsync(retry ? "GameplayScene" : "SongSelectScene");
     }

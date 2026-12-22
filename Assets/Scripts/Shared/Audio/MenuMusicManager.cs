@@ -44,8 +44,8 @@ public sealed class MenuMusicManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        // Look-ahead scheduling helps keep playback smooth during scene changes.
-        player = CreatePlayer(gameObject, 1.0);
+        // Long scheduling windows reserve voices before the notes sound.
+        player = CreatePlayer(gameObject);
 
         SongLibrary.Refresh();
         playlist.AddRange(SongLibrary.Songs);
@@ -93,9 +93,9 @@ public sealed class MenuMusicManager : MonoBehaviour
     }
 
     /// <summary>Shares the same piano samples without adding draft songs to menu history.</summary>
-    internal MidiAudioPlayer CreatePlayer(GameObject owner, double lookAhead = 0.15)
+    internal MidiAudioPlayer CreatePlayer(GameObject owner)
     {
-        return new MidiAudioPlayer(owner, pitch => samples[pitch - 21], lookAhead);
+        return new MidiAudioPlayer(owner, pitch => samples[pitch - 21]);
     }
 
     /// <summary>Cancels menu playback and any pending preview or shuffle restart.</summary>
@@ -223,15 +223,25 @@ public sealed class MenuMusicManager : MonoBehaviour
             return;
         }
 
-        if (scene.name != "SongSelectScene")
+        bool selecting = scene.name == "SongSelectScene";
+        if (selecting && !isPlaying)
         {
-            isPreviewing = false;
+            // Resolve the gameplay selection before shuffle can schedule any audio.
+            var returning = SongLibrary.Find(SongSelection.SelectedSong?.Id);
+            if (returning != null)
+            {
+                Preview(returning);
+                return;
+            }
         }
 
         if (!isPlaying)
         {
             PlayRandom();
         }
+
+        // Change only what happens at the end. Keep the current DSP origin and pause state.
+        isPreviewing = selecting;
     }
 
     private void StartSong(SongData song, bool remember, bool preview = false)

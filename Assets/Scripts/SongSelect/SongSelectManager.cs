@@ -26,10 +26,10 @@ public class SongSelectManager : MonoBehaviour
     private SongButtonUI selectedRow;
     private bool isLoading;
 
-    private void Awake() => SongSelection.Reset();
-
     private void Start()
     {
+        // sceneLoaded has already restored the preview from the gameplay selection.
+        SongSelection.Reset();
         searchInput.onValueChanged.AddListener(_ => Filter());
         difficultyFilter.onValueChanged.AddListener(_ => Filter());
         sortOrder.onValueChanged.AddListener(_ => Sort());
@@ -47,7 +47,7 @@ public class SongSelectManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-        string selectedId = selectedRow ? selectedRow.Song.Id : null;
+        string selectedId = MenuMusicManager.Instance.CurrentSong?.Id;
         selectedRow = null;
         rows.Clear();
         songSelectUI.ClearSelection();
@@ -71,7 +71,23 @@ public class SongSelectManager : MonoBehaviour
         }
 
         Sort();
+        RevealSelection();
         background.LoadThumbnails(rows.ToArray());
+    }
+
+    private void RevealSelection()
+    {
+        if (!selectedRow || !selectedRow.gameObject.activeSelf) return;
+
+        Canvas.ForceUpdateCanvases();
+        var content = scrollView.content;
+        float height = scrollView.viewport.rect.height;
+        float overflow = content.rect.height - height;
+        if (overflow <= 0) return;
+
+        var row = (RectTransform)selectedRow.transform;
+        float center = content.rect.yMax - content.InverseTransformPoint(row.TransformPoint(row.rect.center)).y;
+        scrollView.verticalNormalizedPosition = 1f - Mathf.Clamp01((center - height / 2) / overflow);
     }
 
     private void Sort()
