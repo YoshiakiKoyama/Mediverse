@@ -1,0 +1,31 @@
+@host = http://localhost:5267
+
+# Register the demo account once. Repeating this request should return 409.
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{"username":"demo","email":"demo@example.com","password":"example-only"}
+
+###
+
+# Sign in with the demo username before requesting the profile.
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{"username":"demo","password":"example-only"}
+
+###
+
+# Reuse the access token from the named login response.
+GET {{host}}/api/users/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+# Fetch a song's top ten without submitting any plays.
+POST {{host}}/api/scores/sync
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{"songId":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","scores":[]}

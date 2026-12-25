@@ -1,0 +1,25 @@
+Symphonia website requirements
+
+Status
+Development postponed.
+
+Pages in navigation order
+1. Home (includes the game download)
+2. Songs
+3. Import
+4. Ranking
+5. About
+
+Design and implementation
+- Give each page its own HTML file.
+- Use only HTML and CSS. No JavaScript.
+- Keep the design minimal and the files easy to edit by hand.
+- Standard page loads and manual refreshes are fine.
+
+Decisions for later
+- Where to host the site and whether to keep it inside Symphonia.Backend.
+- Which songs to list.
+- Whether Import provides instructions, file uploads, or both.
+- Whether rankings are global, per song, or both.
+- How to update song lists and rankings without JavaScript.
+- Colors, language, and visual details.

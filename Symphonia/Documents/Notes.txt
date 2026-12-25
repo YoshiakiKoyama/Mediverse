@@ -1,0 +1,26 @@
+ Opportunities for improvement
+Priority	Area	Concern
+High	Song library refresh	Reads and hashes every MIDI file during a full refresh
+High	Song selection	Creates a button for every song
+Medium	Song records	Reads individual record files while creating song rows
+Medium	Import system	Performs multiple library refreshes during import
+Medium	MIDI memory	Retains parsed notes for the entire library
+Low	Unity packages	Several development packages may be unnecessary
+With your current six songs, I would expect library management to be relatively inexpensive. Larger libraries of hundreds of songs deserve dedicated testing.
+
+Phase 1 — Library optimization
+Area	Current implementation	Recommended implementation
+Song discovery	Reads every MIDI file	Incremental scanning
+Duplicate detection	Recalculates hashes	Cache existing hashes
+Song metadata	Reprocesses during refresh	Persistent metadata cache
+Import system	Refreshes entire library	Register only the imported song
+Player records	Reads files individually when creating rows	Lazy loading and caching
+How it would work
+
+update
+menu music when pressed << it restarts the song when pressed twice it goes back 
+
+u see the archibed legacy folder where you implement sound detection of real piano add that inside
+this is default unless midi is detected 
+add this to settings
+
